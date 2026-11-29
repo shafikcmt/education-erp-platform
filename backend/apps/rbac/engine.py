@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 from django.conf import settings
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.utils.module_loading import import_string
 
 if TYPE_CHECKING:
@@ -102,9 +103,25 @@ def cache_version() -> str:
     return str(version)
 
 
+def _bump_now_and_after_commit(key: str) -> None:
+    """Replace a version token now AND again once the surrounding transaction commits.
+
+    A concurrent request that reads the token after the first bump but the database before the
+    commit sees the old grants and would cache them under the new token, so a revoked role kept
+    working until the cache TTL (found by the K5 revocation test in CI). The second bump, after
+    the commit, orphans anything cached from such pre-commit reads. Outside a transaction
+    ``on_commit`` runs at once, which is harmless."""
+
+    def bump() -> None:
+        cache.set(key, secrets.token_hex(16), timeout=None)
+
+    bump()
+    transaction.on_commit(bump)
+
+
 def bump_cache_version() -> None:
     """Invalidate every cached permission set (any role/permission/assignment change)."""
-    cache.set(_VERSION_KEY, secrets.token_hex(16), timeout=None)
+    _bump_now_and_after_commit(_VERSION_KEY)
 
 
 def _tenant_version_key(tenant_id: uuid.UUID) -> str:
@@ -127,7 +144,7 @@ def tenant_cache_version(tenant_id: uuid.UUID) -> str:
 def bump_tenant_version(tenant_id: uuid.UUID) -> None:
     """Invalidate the cached permission sets of ONE tenant (membership, assignment or tenant
     role change). Other tenants and the platform keep their caches."""
-    cache.set(_tenant_version_key(tenant_id), secrets.token_hex(16), timeout=None)
+    _bump_now_and_after_commit(_tenant_version_key(tenant_id))
 
 
 def catalog(*, use_cache: bool = True) -> dict[str, PermissionInfo]:

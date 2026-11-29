@@ -37,6 +37,7 @@
 | G3 | Two components shared the OpenAPI names `ReasonRequest` and `Document` | OpenAPI `--fail-on-warn` | Renamed (`UnlockSerializer`, `SubmitSerializer`, `RegisterDocumentSerializer`) |
 | G4 | The register sheet and staff register copied server data into React state inside effects (stale data after a save, flagged by ESLint) | M8 lint | Keyed remount on a new register version; the staff register keeps only edits over the server rows |
 | G5 | A backend image CVE published after the base image was pinned (CVE-2026-124851, libzstd1) | CI Trivy on the plan PR | Fail-closed package upgrade, like linux-pam in Phase 7 |
+| G6 | **Pre-existing since Phase 3 M4:** the permission-cache version was bumped inside the revoking transaction, so a request racing the commit could cache the old grants under the new version; a revoked role then kept working for up to the cache TTL (300 s) | GitHub CI on the M9 PR (K5 revocation test, intermittent; all 20 requests after the commit returned 200) | The version is bumped now and again after the commit (`transaction.on_commit`) for both the tenant and the global token; a deterministic regression test |
 
 ## 2. Review of the attack surface
 
@@ -62,3 +63,4 @@
 
 ### Change notes
 - 2026-11-29 — Created (Phase 8 M9).
+- 2026-11-29 — G6 added: permission-cache invalidation raced the revoke commit (found by CI on the M9 PR, fixed in the same PR).
