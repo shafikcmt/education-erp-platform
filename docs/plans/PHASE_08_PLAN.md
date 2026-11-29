@@ -368,6 +368,16 @@ Absence alerts run as tenant tasks (no platform scope).
 | A40 | Server data is never copied into effects: the register sheet is remounted with a new key when the server returns a new version, and the staff register keeps only the marker's edits over the server rows (ESLint `react-hooks/set-state-in-effect`). Pure helpers (`nextStatus`, `changedEntries`, counts, local dates) have unit tests |
 | A41 | **Still deferred:** leave attachments (plan §18.3 A20) remain a known gap; the M9 E2E will exercise these screens on a mobile viewport |
 
+### 18.9 M9 — E2E, security review, Phase 8 Complete (2026-11-29, branch `feat/phase-08-m9`)
+
+| # | Note |
+|---|---|
+| A42 | **Real-stack E2E** (`frontend/e2e/attendance.spec.ts`) with the class teacher and the guardian on **Pixel 7 phone contexts**: a school owner sets up a section with two students, a class teacher (invited, staff profile linked, advisor of the section) and a guardian with a login. The class teacher opens Today, takes the register, taps one student to absent and submits. The worker delivers the in-app absence alert to that student's guardian, who sees the absent day and 0.00% in the portal (and not the other child) and requests leave. The class teacher approves it in the Leave tab. The owner sees the daily report and downloads its CSV. Axe runs on each screen, and no CSP violations occur |
+| A43 | **Exit criteria met:** a teacher marks attendance on a mobile viewport in the E2E (roadmap); the partition strategy is evaluated (M7, ADR-080); the scope, concurrency, edit-window, leave, alert, report and isolation tests pass (M1–M6) |
+| A44 | **Test note:** alerts go to guardians who have a login when the register is submitted, so the E2E signs the guardian in before the teacher submits (plan §7) |
+| A45 | **Security self-review:** `docs/security/PHASE_08_SECURITY_REVIEW.md` (defects found and fixed, attack-surface review, residual risks) |
+| A46 | **Phase 8 Complete**, awaiting the owner's approval. Not started: Phase 9 |
+
 ### Change notes
 - 2026-11-28 — Created (Proposed) after the owner approved Phase 7.
 - 2026-11-28 — Approved by the owner with all recommended answers (ADR-081); ADR-076 to ADR-080 Accepted.
@@ -379,3 +389,4 @@ Absence alerts run as tenant tasks (no platform scope).
 - 2026-11-28 — §18.6 appended: M6 notes A30–A33.
 - 2026-11-28 — §18.7 appended: M7 notes A34–A36.
 - 2026-11-28 — §18.8 appended: M8 notes A37–A41.
+- 2026-11-29 — §18.9 appended: M9 notes A42–A46; Phase 8 Complete, awaiting approval.

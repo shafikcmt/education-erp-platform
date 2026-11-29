@@ -606,6 +606,19 @@ def test_tenant_cache_versions_are_independent(org, tenant_site):
     assert tenant_cache_version(other.id) == b
 
 
+def test_a_permission_set_cached_before_the_commit_is_orphaned_by_the_commit(
+    org, django_capture_on_commit_callbacks
+):
+    """K5 race, deterministically: a request reading the new version token and the database
+    before the revoke commits caches the old grants under that token. The bump after the
+    commit must replace the token so that stale entry is never read."""
+    with django_capture_on_commit_callbacks(execute=True) as callbacks:
+        bump_tenant_version(org.tenant.id)
+        during = tenant_cache_version(org.tenant.id)  # what a concurrent reader would key on
+    assert len(callbacks) == 1
+    assert tenant_cache_version(org.tenant.id) != during
+
+
 def test_privileged_tenant_roles_require_mfa_in_their_tenant_only(org):
     with tenant_atomic(org.tenant):
         assert user_requires_mfa(org.owner, use_cache=False, target=org.t_tenant) is True
