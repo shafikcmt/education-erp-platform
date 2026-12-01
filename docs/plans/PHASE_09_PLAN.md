@@ -442,6 +442,39 @@ Processing, rendering and publication notices run as tenant tasks (no platform s
   - Line coverage of the calculator is 92%.
 - **Verification (local, not GitHub CI):** backend **1193 passed, 9 skipped**, coverage 93.51%; ruff, format, mypy, import-linter and the migration check are clean.
 
+### 18.3 M3 — schemes and exam setup, services and API (2026-12-01, branch `feat/phase-09-m3`)
+
+- **Services** (`examinations/services.py`):
+  - **Schemes:**
+    - `adopt_starting_schemes` copies the institution's `examinations.starting_schemes` that it does not have yet; running it again creates nothing.
+    - `create_scheme` and `add_version` validate every definition with `parse_scheme`. A new version becomes current; earlier versions and the exams pinned to them stay untouched.
+  - **Exams:** `create_exam` and `update_exam` check that:
+    - the year is open and belongs to the institution;
+    - the term belongs to the year;
+    - the dates fall inside the year or term;
+    - the units belong to the institution;
+    - the scheme belongs to the institution; the exam pins the scheme's current version, and only in draft.
+  - **Components:** `set_components` replaces the exam-wide components and the subject overrides. It is refused once marks exist, and refused for composite exams.
+  - **Papers:** `add_papers` adds every offering of the covered units (and the units below them), in the exam's year and term. It is idempotent. `schedule_paper` sets the date, time, duration and room.
+  - **Composite parts:** `set_parts` takes other, non-composite exams of the same year, with weights summing to 100.
+  - **Transitions:**
+    - `draft → scheduled → marks_open ⇄ marks_closed`, and `scheduled → draft` only while no marks exist;
+    - leaving draft needs components and papers (a composite exam needs its parts) and **freezes the scheme version**;
+    - a composite exam goes only between draft and scheduled in M3; the rest of its path comes with processing (M5).
+- **Authorization:**
+  - Writes need `scheme.manage` or `exam.manage` granted **for the institution itself**. An exam spans the institution, so a campus-scoped grant (for example a campus admin) only reads.
+  - **Who reads:** staff with an examinations staff code (institution or campus). Teachers hold `exam.view` (plan §10), so they read the institution's exams, papers and schemes. A member with only `marks.enter` sees the exams with papers of their offerings.
+  - Hidden rows answer 404, and checks are uncached.
+- **API** (12 routes, module `examinations`):
+  - schemes: list, create, adopt, detail, add a version, preview (try marks against a definition; nothing is stored);
+  - exams: list, create, detail, change, transition;
+  - components and composite parts (replace);
+  - papers: list and add; schedule a paper.
+  - OpenAPI enum names are fixed (`SchemeKindEnum`, `ExamKindEnum`, `ExamStatusEnum`, `PaperStateEnum`), and the generated client is updated.
+- **Audit:** ten new events, carrying ids, refs, counts and statuses only (`code` is a sensitive audit key, so codes are logged as `ref`).
+- **Not in M3:** marks entry (M4), runs (M5), publication (M6), the frontend (M9).
+- **Verification (local, not GitHub CI):** backend **1201 passed, 9 skipped**, coverage 93.59%; lint, types, import contracts, migration check and OpenAPI are clean.
+
 ### Change notes
 - 2026-11-29 — Created (Proposed) after the owner approved Phase 8 (ADR-082).
 - 2026-12-01 — Approved by the owner with all recommended answers (ADR-083 to ADR-088 Accepted).

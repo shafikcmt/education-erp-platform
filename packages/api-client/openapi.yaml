@@ -2945,6 +2945,439 @@ paths:
               schema:
                 $ref: '#/components/schemas/WorkflowInstance'
           description: ''
+  /api/v1/examinations/exams/:
+    get:
+      operationId: examinations_exams_list
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Exams of an institution (optionally one year)
+      parameters:
+      - in: query
+        name: institution
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: year
+        schema:
+          type: string
+      tags:
+      - examinations
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Exam'
+          description: ''
+    post:
+      operationId: examinations_exams_create
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Create an exam (draft)
+      tags:
+      - examinations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamCreateRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamDetail'
+          description: ''
+  /api/v1/examinations/exams/{exam_id}/:
+    get:
+      operationId: examinations_exams_retrieve
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: An exam with its components and parts
+      parameters:
+      - in: path
+        name: exam_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamDetail'
+          description: ''
+    patch:
+      operationId: examinations_exams_partial_update
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Change an exam (draft or scheduled)
+      parameters:
+      - in: path
+        name: exam_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedExamUpdateRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamDetail'
+          description: ''
+  /api/v1/examinations/exams/{exam_id}/components/:
+    put:
+      operationId: examinations_exams_components_update
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Replace the exam's components
+      parameters:
+      - in: path
+        name: exam_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComponentsRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamDetail'
+          description: ''
+  /api/v1/examinations/exams/{exam_id}/papers/:
+    get:
+      operationId: examinations_exams_papers_list
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: 'Papers of an exam (teachers: their offerings)'
+      parameters:
+      - in: path
+        name: exam_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ExamPaper'
+          description: ''
+    post:
+      operationId: examinations_exams_papers_create
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Add papers (all the exam's offerings when none are given)
+      parameters:
+      - in: path
+        name: exam_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PapersAddRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ExamPaper'
+          description: ''
+  /api/v1/examinations/exams/{exam_id}/parts/:
+    put:
+      operationId: examinations_exams_parts_update
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Replace a composite exam's source exams and weights
+      parameters:
+      - in: path
+        name: exam_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartsRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamDetail'
+          description: ''
+  /api/v1/examinations/exams/{exam_id}/transition/:
+    post:
+      operationId: examinations_exams_transition_create
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Move an exam to another status
+      parameters:
+      - in: path
+        name: exam_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamTransitionRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamDetail'
+          description: ''
+  /api/v1/examinations/papers/{paper_id}/:
+    patch:
+      operationId: examinations_papers_partial_update
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Schedule a paper (date, time, duration, room)
+      parameters:
+      - in: path
+        name: paper_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPaperScheduleRequest'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamPaper'
+          description: ''
+  /api/v1/examinations/schemes/:
+    get:
+      operationId: examinations_schemes_list
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Grading schemes of an institution
+      parameters:
+      - in: query
+        name: institution
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GradingScheme'
+          description: ''
+    post:
+      operationId: examinations_schemes_create
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Create a grading scheme (version 1)
+      tags:
+      - examinations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SchemeCreateRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradingScheme'
+          description: ''
+  /api/v1/examinations/schemes/{scheme_id}/:
+    get:
+      operationId: examinations_schemes_retrieve
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: A grading scheme with its versions
+      parameters:
+      - in: path
+        name: scheme_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradingScheme'
+          description: ''
+  /api/v1/examinations/schemes/{scheme_id}/versions/:
+    post:
+      operationId: examinations_schemes_versions_create
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Add a new version of a grading scheme
+      parameters:
+      - in: path
+        name: scheme_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SchemeVersionCreateRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SchemeVersion'
+          description: ''
+  /api/v1/examinations/schemes/adopt/:
+    post:
+      operationId: examinations_schemes_adopt_create
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Create the institution's starting schemes (preset copies)
+      tags:
+      - examinations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SchemeAdoptRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GradingScheme'
+          description: ''
+  /api/v1/examinations/schemes/preview/:
+    post:
+      operationId: examinations_schemes_preview_create
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Try marks against a scheme definition (nothing is stored)
+      tags:
+      - examinations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SchemePreviewRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SchemePreviewResult'
+          description: ''
   /api/v1/files/{file_id}/:
     get:
       operationId: files_retrieve
@@ -7894,6 +8327,58 @@ components:
       - relation
       - status
       - timetable
+    ComponentInputRequest:
+      type: object
+      properties:
+        subject:
+          type: string
+          format: uuid
+          nullable: true
+        code:
+          type: string
+          minLength: 1
+          pattern: ^[a-z][a-z0-9_]{0,31}$
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        name_i18n:
+          type: object
+          additionalProperties:
+            type: string
+            minLength: 1
+            maxLength: 80
+        full_marks:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        pass_marks:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+        weight:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        order:
+          type: integer
+          maximum: 100
+          minimum: 0
+      required:
+      - code
+      - full_marks
+      - name
+    ComponentsRequest:
+      type: object
+      properties:
+        components:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComponentInputRequest'
+          maxItems: 12
+      required:
+      - components
     ConfigDraftRequest:
       type: object
       properties:
@@ -8695,6 +9180,339 @@ components:
       required:
       - status
       - student
+    Exam:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        institution:
+          type: string
+          format: uuid
+          readOnly: true
+        year:
+          type: string
+          format: uuid
+          readOnly: true
+        term:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        code:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        name_i18n:
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/ExamKindEnum'
+          readOnly: true
+        scheme:
+          type: string
+          format: uuid
+          readOnly: true
+        scheme_version:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        scheme_version_number:
+          type: integer
+          readOnly: true
+        start_date:
+          type: string
+          format: date
+          readOnly: true
+        end_date:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ExamStatusEnum'
+          readOnly: true
+        units:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - code
+      - end_date
+      - id
+      - institution
+      - kind
+      - name
+      - name_i18n
+      - scheme
+      - scheme_version
+      - scheme_version_number
+      - start_date
+      - status
+      - term
+      - units
+      - year
+    ExamComponent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        subject:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        code:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        name_i18n:
+          readOnly: true
+        full_marks:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          readOnly: true
+        pass_marks:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+        weight:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          readOnly: true
+        order:
+          type: integer
+          readOnly: true
+      required:
+      - code
+      - full_marks
+      - id
+      - name
+      - name_i18n
+      - order
+      - pass_marks
+      - subject
+      - weight
+    ExamCreateRequest:
+      type: object
+      properties:
+        institution:
+          type: string
+          format: uuid
+        year:
+          type: string
+          format: uuid
+        term:
+          type: string
+          format: uuid
+          nullable: true
+        code:
+          type: string
+          minLength: 1
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]{0,31}$
+        name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        name_i18n:
+          type: object
+          additionalProperties:
+            type: string
+            minLength: 1
+            maxLength: 160
+        kind:
+          $ref: '#/components/schemas/ExamKindEnum'
+        scheme:
+          type: string
+          format: uuid
+          nullable: true
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+          nullable: true
+        units:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 200
+          minItems: 1
+      required:
+      - code
+      - institution
+      - kind
+      - name
+      - start_date
+      - units
+      - year
+    ExamDetail:
+      type: object
+      properties:
+        exam:
+          $ref: '#/components/schemas/Exam'
+        components:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamComponent'
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamPart'
+        papers:
+          type: integer
+        can_manage:
+          type: boolean
+      required:
+      - can_manage
+      - components
+      - exam
+      - papers
+      - parts
+    ExamKindEnum:
+      enum:
+      - term
+      - final
+      - class_test
+      - model_test
+      - composite
+      type: string
+      description: |-
+        * `term` - Term exam
+        * `final` - Final exam
+        * `class_test` - Class test
+        * `model_test` - Model test
+        * `composite` - Composite result
+    ExamPaper:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        exam:
+          type: string
+          format: uuid
+          readOnly: true
+        offering:
+          type: string
+          format: uuid
+          readOnly: true
+        subject_name:
+          type: string
+          readOnly: true
+        unit_name:
+          type: string
+          readOnly: true
+        date:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        start_time:
+          type: string
+          format: time
+          readOnly: true
+          nullable: true
+        duration_minutes:
+          type: integer
+          readOnly: true
+          nullable: true
+        room_ref:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        state:
+          allOf:
+          - $ref: '#/components/schemas/PaperStateEnum'
+          readOnly: true
+        version:
+          type: integer
+          readOnly: true
+        submitted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        locked_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - date
+      - duration_minutes
+      - exam
+      - id
+      - locked_at
+      - offering
+      - room_ref
+      - start_time
+      - state
+      - subject_name
+      - submitted_at
+      - unit_name
+      - version
+    ExamPart:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        source:
+          type: string
+          format: uuid
+          readOnly: true
+        weight:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          readOnly: true
+      required:
+      - id
+      - source
+      - weight
+    ExamStatusEnum:
+      enum:
+      - draft
+      - scheduled
+      - marks_open
+      - marks_closed
+      - processed
+      - published
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `scheduled` - Scheduled
+        * `marks_open` - Marks entry open
+        * `marks_closed` - Marks entry closed
+        * `processed` - Processed
+        * `published` - Published
+    ExamTransitionRequest:
+      type: object
+      properties:
+        to:
+          $ref: '#/components/schemas/ToEnum'
+      required:
+      - to
     Field:
       type: object
       properties:
@@ -8903,6 +9721,52 @@ components:
           format: uuid
       required:
       - application
+    GradingScheme:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        institution:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        name_i18n:
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/SchemeKindEnum'
+          readOnly: true
+        current_version:
+          type: integer
+          readOnly: true
+        archived_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/SchemeVersion'
+          readOnly: true
+      required:
+      - archived_at
+      - code
+      - current_version
+      - id
+      - institution
+      - kind
+      - name
+      - name_i18n
+      - versions
     GrantRequest:
       type: object
       properties:
@@ -10323,6 +11187,52 @@ components:
           maxLength: 254
       required:
       - email
+    PaperStateEnum:
+      enum:
+      - open
+      - submitted
+      - moderated
+      - locked
+      type: string
+      description: |-
+        * `open` - Open
+        * `submitted` - Submitted
+        * `moderated` - Moderated
+        * `locked` - Locked
+    PapersAddRequest:
+      type: object
+      properties:
+        offerings:
+          type: array
+          items:
+            type: string
+            format: uuid
+          nullable: true
+          maxItems: 200
+    PartInputRequest:
+      type: object
+      properties:
+        source_exam:
+          type: string
+          format: uuid
+        weight:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+      required:
+      - source_exam
+      - weight
+    PartsRequest:
+      type: object
+      properties:
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartInputRequest'
+          maxItems: 10
+          minItems: 1
+      required:
+      - parts
     PasswordChangeRequest:
       type: object
       properties:
@@ -10401,6 +11311,36 @@ components:
             minLength: 1
         archived:
           type: boolean
+    PatchedExamUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        name_i18n:
+          type: object
+          additionalProperties:
+            type: string
+            minLength: 1
+            maxLength: 160
+        scheme:
+          type: string
+          format: uuid
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+          nullable: true
+        units:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 200
+          minItems: 1
     PatchedFieldUpdateRequest:
       type: object
       properties:
@@ -10496,6 +11436,26 @@ components:
       properties:
         status:
           $ref: '#/components/schemas/MemberStatusChangeEnum'
+    PatchedPaperScheduleRequest:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+          nullable: true
+        start_time:
+          type: string
+          format: time
+          nullable: true
+        duration_minutes:
+          type: integer
+          maximum: 720
+          minimum: 1
+          nullable: true
+        room_ref:
+          type: string
+          format: uuid
+          nullable: true
     PatchedPlanUpdateRequest:
       type: object
       properties:
@@ -11215,6 +12175,57 @@ components:
       - is_default
       - name
       - version
+    PreviewSubjectRequest:
+      type: object
+      properties:
+        subject:
+          type: string
+          minLength: 1
+          maxLength: 32
+        marks:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        full_marks:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        credits:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        optional:
+          type: boolean
+          default: false
+      required:
+      - full_marks
+      - marks
+      - subject
+    PreviewSubjectResult:
+      type: object
+      properties:
+        subject:
+          type: string
+        percentage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        letter:
+          type: string
+        point:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+          nullable: true
+        passed:
+          type: boolean
+      required:
+      - letter
+      - passed
+      - percentage
+      - point
+      - subject
     Price:
       type: object
       properties:
@@ -12076,6 +13087,140 @@ components:
       - code
       - institution
       - name
+    SchemeAdoptRequest:
+      type: object
+      properties:
+        institution:
+          type: string
+          format: uuid
+      required:
+      - institution
+    SchemeCreateRequest:
+      type: object
+      properties:
+        institution:
+          type: string
+          format: uuid
+        code:
+          type: string
+          minLength: 1
+          pattern: ^[a-z][a-z0-9_]{1,31}$
+        name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        name_i18n:
+          type: object
+          additionalProperties:
+            type: string
+            minLength: 1
+            maxLength: 160
+        kind:
+          $ref: '#/components/schemas/SchemeKindEnum'
+        definition:
+          type: object
+          additionalProperties: {}
+      required:
+      - code
+      - definition
+      - institution
+      - kind
+      - name
+    SchemeKindEnum:
+      enum:
+      - gpa
+      - percentage
+      - division
+      - pass_fail
+      type: string
+      description: |-
+        * `gpa` - Grade points
+        * `percentage` - Percentage
+        * `division` - Division
+        * `pass_fail` - Pass or fail
+    SchemePreviewRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/SchemeKindEnum'
+        definition:
+          type: object
+          additionalProperties: {}
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/PreviewSubjectRequest'
+          maxItems: 30
+      required:
+      - definition
+      - kind
+      - subjects
+    SchemePreviewResult:
+      type: object
+      properties:
+        percentage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        gpa:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+          nullable: true
+        grade:
+          type: string
+        passed:
+          type: boolean
+        reasons:
+          type: array
+          items:
+            type: string
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/PreviewSubjectResult'
+      required:
+      - gpa
+      - grade
+      - passed
+      - percentage
+      - reasons
+      - subjects
+    SchemeVersion:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: integer
+          readOnly: true
+        definition:
+          readOnly: true
+        frozen_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - definition
+      - frozen_at
+      - id
+      - number
+    SchemeVersionCreateRequest:
+      type: object
+      properties:
+        definition:
+          type: object
+          additionalProperties: {}
+      required:
+      - definition
     ScopePermissions:
       type: object
       properties:
@@ -14174,6 +15319,18 @@ components:
           format: uuid
       required:
       - application
+    ToEnum:
+      enum:
+      - draft
+      - scheduled
+      - marks_open
+      - marks_closed
+      type: string
+      description: |-
+        * `draft` - draft
+        * `scheduled` - scheduled
+        * `marks_open` - marks_open
+        * `marks_closed` - marks_closed
     TokenPasswordRequest:
       type: object
       properties:

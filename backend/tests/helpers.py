@@ -117,6 +117,9 @@ class Api:
     def patch(self, path: str, data: Any = None, **kw: Any) -> Any:
         return self.send("patch", path, data, **kw)
 
+    def put(self, path: str, data: Any = None, **kw: Any) -> Any:
+        return self.send("put", path, data, **kw)
+
     def delete(self, path: str, data: Any = None, **kw: Any) -> Any:
         return self.send("delete", path, data, **kw)
 
