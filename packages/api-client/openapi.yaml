@@ -3488,6 +3488,30 @@ paths:
                 items:
                   $ref: '#/components/schemas/MyPaper'
           description: ''
+  /api/v1/examinations/portal/students/{student_id}/:
+    get:
+      operationId: examinations_portal_students_retrieve
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: A child's (or my own) published results and CGPA
+      parameters:
+      - in: path
+        name: student_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalResults'
+          description: ''
   /api/v1/examinations/runs/{run_id}/:
     get:
       operationId: examinations_runs_retrieve
@@ -3542,6 +3566,60 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/RunChange'
+          description: ''
+  /api/v1/examinations/runs/{run_id}/publish/:
+    post:
+      operationId: examinations_runs_publish_create
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Publish a final run (MFA and step-up)
+      parameters:
+      - in: path
+        name: run_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultRun'
+          description: ''
+  /api/v1/examinations/runs/{run_id}/unpublish/:
+    post:
+      operationId: examinations_runs_unpublish_create
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Unpublish a run with a reason (MFA and step-up)
+      parameters:
+      - in: path
+        name: run_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RunUnpublishRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultRun'
           description: ''
   /api/v1/examinations/schemes/:
     get:
@@ -12726,6 +12804,57 @@ components:
       - month
       - percent
       - student
+    PortalExamResult:
+      type: object
+      properties:
+        exam:
+          type: string
+          format: uuid
+        exam_name:
+          type: string
+        exam_kind:
+          $ref: '#/components/schemas/ExamKindEnum'
+        published_at:
+          type: string
+          format: date-time
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        percentage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        gpa:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+          nullable: true
+        grade:
+          type: string
+        passed:
+          type: boolean
+        positions:
+          type: object
+          additionalProperties:
+            type: integer
+            nullable: true
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/PortalSubjectResult'
+      required:
+      - exam
+      - exam_kind
+      - exam_name
+      - gpa
+      - grade
+      - passed
+      - percentage
+      - positions
+      - published_at
+      - subjects
+      - total
     PortalInvite:
       type: object
       properties:
@@ -12764,6 +12893,77 @@ components:
       description: |-
         * `guardian` - Guardian
         * `student` - Student
+    PortalResults:
+      type: object
+      properties:
+        student:
+          type: string
+          format: uuid
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PortalExamResult'
+        cgpa:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+          nullable: true
+        credits:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+          nullable: true
+      required:
+      - cgpa
+      - credits
+      - results
+      - student
+    PortalSubjectResult:
+      type: object
+      properties:
+        subject:
+          type: string
+          format: uuid
+        marks:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        full_marks:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        percentage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        letter:
+          type: string
+        point:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+          nullable: true
+        passed:
+          type: boolean
+        optional:
+          type: boolean
+        reasons:
+          type: array
+          items:
+            type: string
+        name:
+          type: string
+      required:
+      - full_marks
+      - letter
+      - marks
+      - name
+      - optional
+      - passed
+      - percentage
+      - point
+      - reasons
+      - subject
     Preset:
       type: object
       properties:
@@ -13804,6 +14004,15 @@ components:
       - grade
       - passed
       - total
+    RunUnpublishRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 300
+      required:
+      - reason
     SaveRequest:
       type: object
       properties:

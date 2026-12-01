@@ -436,3 +436,33 @@ class RunChangeSerializer(serializers.Serializer[Any]):
     student = serializers.UUIDField()
     before = RunChangeValuesSerializer(allow_null=True)
     after = RunChangeValuesSerializer(allow_null=True)
+
+
+# ------------------------------------------------------------------ publication and portal (M6)
+class RunUnpublishSerializer(serializers.Serializer[Any]):
+    reason = serializers.CharField(max_length=300)
+
+
+class PortalSubjectResultSerializer(ResultSubjectSerializer):
+    name = serializers.CharField(allow_blank=True)
+
+
+class PortalExamResultSerializer(serializers.Serializer[Any]):
+    exam = serializers.UUIDField()
+    exam_name = serializers.CharField()
+    exam_kind = serializers.ChoiceField(choices=ExamKind.choices)
+    published_at = serializers.DateTimeField()
+    total = serializers.DecimalField(max_digits=8, decimal_places=2)
+    percentage = serializers.DecimalField(max_digits=6, decimal_places=2)
+    gpa = serializers.DecimalField(max_digits=4, decimal_places=2, allow_null=True)
+    grade = serializers.CharField(allow_blank=True)
+    passed = serializers.BooleanField()
+    positions = serializers.DictField(child=serializers.IntegerField(allow_null=True))
+    subjects = PortalSubjectResultSerializer(many=True)
+
+
+class PortalResultsSerializer(serializers.Serializer[Any]):
+    student = serializers.UUIDField()
+    results = PortalExamResultSerializer(many=True)
+    cgpa = serializers.DecimalField(max_digits=4, decimal_places=2, allow_null=True)
+    credits = serializers.DecimalField(max_digits=7, decimal_places=2, allow_null=True)

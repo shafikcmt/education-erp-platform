@@ -70,3 +70,14 @@ def world(org, owner):
         "year": year, "six": six, "a": a, "b": b, "maths": maths, "sci": sci,
         "a_maths": a_maths, "a_sci": a_sci, "b_maths": b_maths, "ana": ana, "gpa5": gpa5,
     }  # fmt: skip
+
+
+@pytest.fixture
+def two(org, owner, world):
+    """Bo joins section A next to Ana."""
+    with tenant_atomic(org.tenant):
+        bo = students.create_student(
+            actor=owner.user, institution=org.north, values={"name": "Bo"}, number="N-2"
+        )
+        students.enroll(actor=owner.user, student=bo, year=world["year"], unit=world["a"])
+    return {**world, "bo": bo}

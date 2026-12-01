@@ -520,6 +520,21 @@ Processing, rendering and publication notices run as tenant tasks (no platform s
 - **Known gap:** the optional (fourth) subject. The calculator supports it, but the data model has no per-student choice of an optional subject yet, so runs never mark a subject optional. Recorded in `DEVELOPMENT_PROGRESS.md`.
 - **Verification (local, not GitHub CI):** backend **1214 passed, 9 skipped**, coverage 93.73%; lint, types, import contracts, migration check and OpenAPI are clean.
 
+### 18.6 M6 — publication and the family view (2026-12-01, branch `feat/phase-09-m6`)
+
+- **`examinations/publication.py`:**
+  - **`publish`** (`result.publish`; MFA and a fresh step-up at the API):
+    - Only a finished final run that is not stale can be published. A draft, stale or already-published run is refused.
+    - An earlier live publication of the exam is marked superseded; its rows are kept. The exam becomes `published`.
+    - On the exam's **first** publication, the students with a login and the guardians who receive notices get one in-app notice each after the commit (plus email when `examinations.notify_email` is on). A re-publication after an appeal does not notify again.
+  - **`unpublish`** needs a mandatory reason. The rows are kept, the portal hides the result, and the exam returns to `processed`.
+  - **CGPA** is recomputed for the run's students on both publish and unpublish.
+  - **`published_results`** shows only one's own or one's children's published results (the Phase 7 relation), newest first. It includes subject names, positions only when `examinations.show_position_on_card` is on, and the overall CGPA. Anyone else gets `None` (404).
+- **API** (3 routes): publish, unpublish, and the portal (`examinations.result.view_own`). Two new audit events.
+- **Deviation from §13:** the portal route is `/api/v1/examinations/portal/students/{id}/`, the same pattern as the Phase 8 attendance portal, instead of `/api/v1/portal/children/{id}/results/`.
+- **Test helpers:** the shared exam helpers moved to `examinations/tests/helpers.py` and the `two` fixture to `conftest.py`.
+- **Verification (local, not GitHub CI):** backend **1217 passed, 9 skipped**, coverage 93.77%; lint, types, import contracts, migration check and OpenAPI are clean.
+
 ### Change notes
 - 2026-11-29 — Created (Proposed) after the owner approved Phase 8 (ADR-082).
 - 2026-12-01 — Approved by the owner with all recommended answers (ADR-083 to ADR-088 Accepted).
