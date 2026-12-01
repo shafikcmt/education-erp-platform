@@ -1,6 +1,6 @@
 # Phase 9 Plan — Examination and Results
 
-- **Status:** **Proposed** (2026-11-29). No Phase 9 code is written before the owner approves this plan. ADR-083 to ADR-088 are Proposed (§15).
+- **Status:** **Approved** (owner, 2026-12-01: "approval all ur recommended and continue develop same") with the recommended answers to Q1–Q9 (ADR-088). ADR-083 to ADR-088 Accepted.
 - **Depends on:**
   - Phase 8 (**Approved** by the owner, 2026-11-29; ADR-082).
   - Accepted ADRs:
@@ -326,7 +326,7 @@ Processing, rendering and publication notices run as tenant tasks (no platform s
 - **ADR-085:** result processing as a pure Decimal calculator; numbered runs with an input hash; only fully locked runs are publishable; merit positions with configurable ranking style and scopes; publication audited with step-up; unpublication keeps the rows.
 - **ADR-086:** PDF rendering with WeasyPrint and bundled Noto fonts (OFL), no network access for the renderer, tenant-prefixed storage with expiry (P30), automated plus human script verification.
 - **ADR-087:** the `examinations.eligibility` rule namespace (attendance percentage and result variables) and the promotion variables from published results.
-- **ADR-088:** the owner's answers to the §16 questions (added on approval).
+- **ADR-088:** the owner's answers to the §16 questions (Accepted 2026-12-01: all recommendations).
 
 ## 16. Questions for the owner
 
@@ -378,7 +378,8 @@ Processing, rendering and publication notices run as tenant tasks (no platform s
 
 ## 18. Implementation notes (appended during implementation)
 
-_None yet: the plan is Proposed._
+_None yet._
 
 ### Change notes
 - 2026-11-29 — Created (Proposed) after the owner approved Phase 8 (ADR-082).
+- 2026-12-01 — Approved by the owner with all recommended answers (ADR-083 to ADR-088 Accepted).

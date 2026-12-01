@@ -7,7 +7,7 @@
 - **Project:** Education ERP — Global Multi-Tenant Configurable Education Management SaaS
 - **Repository:** `shafikcmt/education-erp-platform`
 - **Document owner:** Project owner (approval authority). Claude acts as Principal Software Architect, Technical Project Manager and Lead Full-Stack Engineer.
-- **Last updated:** 2026-11-29 (Phase 8 **Approved** (ADR-082); Phase 9 plan **Proposed** (ADR-083–087); tenant hosts disabled)
+- **Last updated:** 2026-12-01 (Phase 9 plan **Approved** (ADR-083–088); Phase 9 **In progress**; tenant hosts disabled)
 
 ---
 
@@ -351,7 +351,7 @@ Details: `docs/AI_ASSISTANT.md`.
 | 6 | Academic structure and student admission (plan `docs/plans/PHASE_06_PLAN.md` **Approved**; ADR-063–067 Accepted; **Complete**: plan merged in PR #61; M1–M8 merged in PRs #62–#69; **Approved** by the owner 2026-11-24 (ADR-067: automatic offer on decline kept, score-only permission `admissions.test.score`); `timetable` moved to Phase 7, `files` built here) |
 | 7 | Student, teacher and parent management (incl. `timetable`, moved from Phase 6 by ADR-066; plan `docs/plans/PHASE_07_PLAN.md` **Approved** (owner 2026-11-26), ADR-068–074 Accepted; **Complete**: plan merged in PR #71; M1–M10 merged in PRs #72–#78, #84–#86; **Approved** by the owner 2026-11-28 (ADR-075: cross-schedule clash guard moves to Phase 18)) |
 | 8 | Attendance management (plan `docs/plans/PHASE_08_PLAN.md` **Approved** (owner 2026-11-28), ADR-076–081 Accepted; plan merged in PR #87; M1 merged in PR #88; M2 merged in PR #89; M3 merged in PR #90; M4 merged in PR #91; M5 merged in PR #92; M6 merged in PR #93; **Complete**: plan merged in PR #87; M1–M9 merged in PRs #88–#96; **Approved** by the owner 2026-11-29 (ADR-082: residual risks accepted; leave attachments and correction alerts move to Phase 14)) |
-| 9 | Examination and results (plan `docs/plans/PHASE_09_PLAN.md` **Proposed**, ADR-083 to ADR-087 Proposed; no Phase 9 code before the owner approves the plan) |
+| 9 | Examination and results (plan `docs/plans/PHASE_09_PLAN.md` **Approved** (owner 2026-12-01), ADR-083–088 Accepted; **In progress**: plan in PR #97) |
 | 10 | Fees and financial accounting |
 | 11 | HR and payroll |
 | 12 | Hostel, transport and library |
@@ -507,3 +507,4 @@ Details, deliverables and exit criteria: `docs/DEVELOPMENT_ROADMAP.md`.
 - 2026-11-28 — Phase 8 M7 merged (PR #94); M8 on its branch; phase table updated. No rule changed.
 - 2026-11-29 — Phase 8 M8 merged (PR #95); M9 on its branch; Phase 8 Complete, awaiting approval; phase table and last-updated line updated. No rule changed.
 - 2026-11-29 — Phase 8 M9 merged (PR #96, with the G6 permission-cache fix) and Phase 8 approved by the owner with all recommendations (ADR-082 Accepted); Phase 9 plan proposed (ADR-083 to ADR-087 Proposed); phase table and last-updated line updated. No rule changed.
+- 2026-12-01 — Owner approved the Phase 9 plan with all recommendations (ADR-083 to ADR-088 Accepted); phase table and last-updated line updated. No rule changed.

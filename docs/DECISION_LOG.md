@@ -878,16 +878,25 @@ Rev. 2 answers these points in plan §5.4, §6, §7 and §14. If accepted, this 
   3. The other residual risks keep their recorded owners: the threaded concurrency test and the performance figures go to Phase 18; device integration waits for ADR-028.
 - **Consequences:** no code change. Phase 9 planning may start (`plans/PHASE_09_PLAN.md`, Proposed).
 
-## ADR-083 to ADR-087 — Phase 9 (examinations), Proposed
+## ADR-083 to ADR-088 — Phase 9 (examinations)
 
-**Status:** **Proposed** (2026-11-29) with `plans/PHASE_09_PLAN.md` §15. Not built on before the owner approves the plan.
+**Status:** **Accepted** (owner, 2026-12-01, with the Phase 9 plan); proposed 2026-11-29 with `plans/PHASE_09_PLAN.md` §15.
 
 - **ADR-083:** the examinations data model: grading schemes as immutable versioned data pinned by exams; marks with a database range check; composite exams by weight; results and CGPA as derived, never-edited rows.
 - **ADR-084:** marks entry by relationship scope (offering teachers) or `examinations.marks.moderate`; optimistic concurrency with a sheet version; submit → moderate → lock (built-in or a published workflow); unlock with a reason and step-up; audit without names.
 - **ADR-085:** result processing as a pure Decimal calculator; numbered runs with an input hash; only fully locked runs are publishable; merit positions with a configurable ranking style and scopes; publication audited with step-up; unpublication keeps the rows.
 - **ADR-086:** PDF rendering with WeasyPrint and bundled Noto fonts (OFL): a new dependency with system libraries in the images; no network access for the renderer; tenant-prefixed storage with expiry (P30); automated plus human script verification.
 - **ADR-087:** the `examinations.eligibility` rule namespace (attendance percentage and result variables) and the promotion variables from published results.
-- ADR-088 is reserved for the owner's answers to the plan's §16 questions.
+- **ADR-088 (owner answers, all recommendations; Accepted 2026-12-01):**
+  - Q1: the starting schemes ship as draft preset data (v4), always editable, to be checked with real institutions.
+  - Q2: the Qawmi-style division scheme ships with placeholder names and cut-offs, clearly marked.
+  - Q3: PDF with WeasyPrint and bundled Noto fonts (a new dependency); the sample PDFs go to the owner before merging.
+  - Q4: built-in submit → review → lock; a published workflow may replace it.
+  - Q5: no double-blind entry in Phase 9.
+  - Q6: `standard` ranking; positions per section and class; none for failed students; shown on the card; all settings.
+  - Q7: simple seat plans in M8.
+  - Q8: in-app result notices; email optional (off); SMS in Phase 14.
+  - Q9: the Phase 8 follow-ups (leave attachments, correction alerts) move to Phase 14.
 
 ### Change notes
 - 2026-11-05 — Initial log created (Phase 0).
@@ -922,3 +931,4 @@ Rev. 2 answers these points in plan §5.4, §6, §7 and §14. If accepted, this 
 - 2026-11-28 — Owner approved the Phase 8 plan with all recommendations: ADR-076 to ADR-080 Accepted; ADR-081 added (Accepted). No other ADR changed.
 - 2026-11-28 — ADR-080: the Phase 8 M7 partition evaluation appended (measurements and migration path); the decision is unchanged. ADR-079: the device API design is written (`ATTENDANCE_DEVICE_API.md`). No ADR status changed.
 - 2026-11-29 — Owner approved Phase 8: ADR-082 added (Accepted). ADR-083 to ADR-087 added (Proposed) with the Phase 9 plan. No other ADR changed.
+- 2026-12-01 — Owner approved the Phase 9 plan with all recommendations: ADR-083 to ADR-087 Accepted; ADR-088 added (Accepted). No other ADR changed.
