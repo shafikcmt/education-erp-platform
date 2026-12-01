@@ -406,6 +406,10 @@ SPECTACULAR_SETTINGS: dict[str, Any] = {
         "RegisterKindEnum": "apps.attendance.models.Register.Kind",
         "RegisterStateEnum": "apps.attendance.models.Register.State",
         "LeaveStateEnum": "apps.attendance.models.LeaveRequest.State",
+        "SchemeKindEnum": "apps.examinations.models.SchemeKind",
+        "ExamKindEnum": "apps.examinations.models.ExamKind",
+        "ExamStatusEnum": "apps.examinations.models.ExamStatus",
+        "PaperStateEnum": "apps.examinations.models.PaperState",
     },
 }
 API_DOCS_ENABLED: bool = env.bool("API_DOCS_ENABLED", default=False)

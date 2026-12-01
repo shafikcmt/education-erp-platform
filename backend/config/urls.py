@@ -31,6 +31,7 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("api/v1/", include("apps.staff.urls")),
     path("api/v1/", include("apps.timetable.urls")),
     path("api/v1/", include("apps.attendance.urls")),
+    path("api/v1/", include("apps.examinations.urls")),
     path("api/v1/", include("apps.parent_portal.urls")),
 ]
 

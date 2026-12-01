@@ -2043,6 +2043,278 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/examinations/exams/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Exams of an institution (optionally one year)
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        get: operations["examinations_exams_list"];
+        put?: never;
+        /**
+         * Create an exam (draft)
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        post: operations["examinations_exams_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/examinations/exams/{exam_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * An exam with its components and parts
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        get: operations["examinations_exams_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change an exam (draft or scheduled)
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        patch: operations["examinations_exams_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/examinations/exams/{exam_id}/components/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace the exam's components
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        put: operations["examinations_exams_components_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/examinations/exams/{exam_id}/papers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Papers of an exam (teachers: their offerings)
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        get: operations["examinations_exams_papers_list"];
+        put?: never;
+        /**
+         * Add papers (all the exam's offerings when none are given)
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        post: operations["examinations_exams_papers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/examinations/exams/{exam_id}/parts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace a composite exam's source exams and weights
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        put: operations["examinations_exams_parts_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/examinations/exams/{exam_id}/transition/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move an exam to another status
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        post: operations["examinations_exams_transition_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/examinations/papers/{paper_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Schedule a paper (date, time, duration, room)
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        patch: operations["examinations_papers_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/examinations/schemes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Grading schemes of an institution
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        get: operations["examinations_schemes_list"];
+        put?: never;
+        /**
+         * Create a grading scheme (version 1)
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        post: operations["examinations_schemes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/examinations/schemes/{scheme_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A grading scheme with its versions
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        get: operations["examinations_schemes_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/examinations/schemes/{scheme_id}/versions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a new version of a grading scheme
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        post: operations["examinations_schemes_versions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/examinations/schemes/adopt/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create the institution's starting schemes (preset copies)
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        post: operations["examinations_schemes_adopt_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/examinations/schemes/preview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Try marks against a scheme definition (nothing is stored)
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        post: operations["examinations_schemes_preview_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/files/{file_id}/": {
         parameters: {
             query?: never;
@@ -5294,6 +5566,25 @@ export interface components {
             date_of_birth: string | null;
             timetable: components["schemas"]["Lesson"][];
         };
+        ComponentInputRequest: {
+            /** Format: uuid */
+            subject?: string | null;
+            code: string;
+            name: string;
+            name_i18n?: {
+                [key: string]: string;
+            };
+            /** Format: decimal */
+            full_marks: string;
+            /** Format: decimal */
+            pass_marks?: string | null;
+            /** Format: decimal */
+            weight?: string;
+            order?: number;
+        };
+        ComponentsRequest: {
+            components: components["schemas"]["ComponentInputRequest"][];
+        };
         ConfigDraftRequest: {
             /** Format: uuid */
             institution?: string | null;
@@ -5618,6 +5909,128 @@ export interface components {
             late_minutes?: number | null;
             remark?: string;
         };
+        Exam: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly institution: string;
+            /** Format: uuid */
+            readonly year: string;
+            /** Format: uuid */
+            readonly term: string | null;
+            readonly code: string;
+            readonly name: string;
+            readonly name_i18n: unknown;
+            readonly kind: components["schemas"]["ExamKindEnum"];
+            /** Format: uuid */
+            readonly scheme: string;
+            /** Format: uuid */
+            readonly scheme_version: string | null;
+            readonly scheme_version_number: number;
+            /** Format: date */
+            readonly start_date: string;
+            /** Format: date */
+            readonly end_date: string | null;
+            readonly status: components["schemas"]["ExamStatusEnum"];
+            readonly units: string[];
+        };
+        ExamComponent: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly subject: string | null;
+            readonly code: string;
+            readonly name: string;
+            readonly name_i18n: unknown;
+            /** Format: decimal */
+            readonly full_marks: string;
+            /** Format: decimal */
+            readonly pass_marks: string | null;
+            /** Format: decimal */
+            readonly weight: string;
+            readonly order: number;
+        };
+        ExamCreateRequest: {
+            /** Format: uuid */
+            institution: string;
+            /** Format: uuid */
+            year: string;
+            /** Format: uuid */
+            term?: string | null;
+            code: string;
+            name: string;
+            name_i18n?: {
+                [key: string]: string;
+            };
+            kind: components["schemas"]["ExamKindEnum"];
+            /** Format: uuid */
+            scheme?: string | null;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date?: string | null;
+            units: string[];
+        };
+        ExamDetail: {
+            exam: components["schemas"]["Exam"];
+            components: components["schemas"]["ExamComponent"][];
+            parts: components["schemas"]["ExamPart"][];
+            papers: number;
+            can_manage: boolean;
+        };
+        /**
+         * @description * `term` - Term exam
+         *     * `final` - Final exam
+         *     * `class_test` - Class test
+         *     * `model_test` - Model test
+         *     * `composite` - Composite result
+         * @enum {string}
+         */
+        ExamKindEnum: "term" | "final" | "class_test" | "model_test" | "composite";
+        ExamPaper: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly exam: string;
+            /** Format: uuid */
+            readonly offering: string;
+            readonly subject_name: string;
+            readonly unit_name: string;
+            /** Format: date */
+            readonly date: string | null;
+            /** Format: time */
+            readonly start_time: string | null;
+            readonly duration_minutes: number | null;
+            /** Format: uuid */
+            readonly room_ref: string | null;
+            readonly state: components["schemas"]["PaperStateEnum"];
+            readonly version: number;
+            /** Format: date-time */
+            readonly submitted_at: string | null;
+            /** Format: date-time */
+            readonly locked_at: string | null;
+        };
+        ExamPart: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly source: string;
+            /** Format: decimal */
+            readonly weight: string;
+        };
+        /**
+         * @description * `draft` - Draft
+         *     * `scheduled` - Scheduled
+         *     * `marks_open` - Marks entry open
+         *     * `marks_closed` - Marks entry closed
+         *     * `processed` - Processed
+         *     * `published` - Published
+         * @enum {string}
+         */
+        ExamStatusEnum: "draft" | "scheduled" | "marks_open" | "marks_closed" | "processed" | "published";
+        ExamTransitionRequest: {
+            to: components["schemas"]["ToEnum"];
+        };
         Field: {
             /** Format: uuid */
             id: string;
@@ -5700,6 +6113,20 @@ export interface components {
         FromApplicationRequest: {
             /** Format: uuid */
             application: string;
+        };
+        GradingScheme: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly institution: string;
+            readonly code: string;
+            readonly name: string;
+            readonly name_i18n: unknown;
+            readonly kind: components["schemas"]["SchemeKindEnum"];
+            readonly current_version: number;
+            /** Format: date-time */
+            readonly archived_at: string | null;
+            readonly versions: components["schemas"]["SchemeVersion"][];
         };
         GrantRequest: {
             /** Format: uuid */
@@ -6273,6 +6700,26 @@ export interface components {
             /** Format: email */
             email: string;
         };
+        /**
+         * @description * `open` - Open
+         *     * `submitted` - Submitted
+         *     * `moderated` - Moderated
+         *     * `locked` - Locked
+         * @enum {string}
+         */
+        PaperStateEnum: "open" | "submitted" | "moderated" | "locked";
+        PapersAddRequest: {
+            offerings?: string[] | null;
+        };
+        PartInputRequest: {
+            /** Format: uuid */
+            source_exam: string;
+            /** Format: decimal */
+            weight: string;
+        };
+        PartsRequest: {
+            parts: components["schemas"]["PartInputRequest"][];
+        };
         PasswordChangeRequest: {
             current_password: string;
             new_password: string;
@@ -6308,6 +6755,19 @@ export interface components {
                 [key: string]: string;
             };
             archived?: boolean;
+        };
+        PatchedExamUpdateRequest: {
+            name?: string;
+            name_i18n?: {
+                [key: string]: string;
+            };
+            /** Format: uuid */
+            scheme?: string;
+            /** Format: date */
+            start_date?: string;
+            /** Format: date */
+            end_date?: string | null;
+            units?: string[];
         };
         PatchedFieldUpdateRequest: {
             labels?: {
@@ -6355,6 +6815,15 @@ export interface components {
         };
         PatchedMemberUpdateRequest: {
             status?: components["schemas"]["MemberStatusChangeEnum"];
+        };
+        PatchedPaperScheduleRequest: {
+            /** Format: date */
+            date?: string | null;
+            /** Format: time */
+            start_time?: string | null;
+            duration_minutes?: number | null;
+            /** Format: uuid */
+            room_ref?: string | null;
         };
         PatchedPlanUpdateRequest: {
             name?: string;
@@ -6622,6 +7091,26 @@ export interface components {
             is_default: boolean;
             name: unknown;
             content: unknown;
+        };
+        PreviewSubjectRequest: {
+            subject: string;
+            /** Format: decimal */
+            marks: string;
+            /** Format: decimal */
+            full_marks: string;
+            /** Format: decimal */
+            credits?: string | null;
+            /** @default false */
+            optional: boolean;
+        };
+        PreviewSubjectResult: {
+            subject: string;
+            /** Format: decimal */
+            percentage: string;
+            letter: string;
+            /** Format: decimal */
+            point: string | null;
+            passed: boolean;
         };
         Price: {
             /** Format: uuid */
@@ -6941,6 +7430,63 @@ export interface components {
             institution: string;
             code: string;
             name: string;
+        };
+        SchemeAdoptRequest: {
+            /** Format: uuid */
+            institution: string;
+        };
+        SchemeCreateRequest: {
+            /** Format: uuid */
+            institution: string;
+            code: string;
+            name: string;
+            name_i18n?: {
+                [key: string]: string;
+            };
+            kind: components["schemas"]["SchemeKindEnum"];
+            definition: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * @description * `gpa` - Grade points
+         *     * `percentage` - Percentage
+         *     * `division` - Division
+         *     * `pass_fail` - Pass or fail
+         * @enum {string}
+         */
+        SchemeKindEnum: "gpa" | "percentage" | "division" | "pass_fail";
+        SchemePreviewRequest: {
+            kind: components["schemas"]["SchemeKindEnum"];
+            definition: {
+                [key: string]: unknown;
+            };
+            subjects: components["schemas"]["PreviewSubjectRequest"][];
+        };
+        SchemePreviewResult: {
+            /** Format: decimal */
+            percentage: string;
+            /** Format: decimal */
+            gpa: string | null;
+            grade: string;
+            passed: boolean;
+            reasons: string[];
+            subjects: components["schemas"]["PreviewSubjectResult"][];
+        };
+        SchemeVersion: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly number: number;
+            readonly definition: unknown;
+            /** Format: date-time */
+            readonly frozen_at: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        SchemeVersionCreateRequest: {
+            definition: {
+                [key: string]: unknown;
+            };
         };
         ScopePermissions: {
             scope_type: string;
@@ -7728,6 +8274,14 @@ export interface components {
             /** Format: uuid */
             application: string;
         };
+        /**
+         * @description * `draft` - draft
+         *     * `scheduled` - scheduled
+         *     * `marks_open` - marks_open
+         *     * `marks_closed` - marks_closed
+         * @enum {string}
+         */
+        ToEnum: "draft" | "scheduled" | "marks_open" | "marks_closed";
         TokenPasswordRequest: {
             token: string;
             password: string;
@@ -10476,6 +11030,379 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkflowInstance"];
+                };
+            };
+        };
+    };
+    examinations_exams_list: {
+        parameters: {
+            query: {
+                institution: string;
+                year?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Exam"][];
+                };
+            };
+        };
+    };
+    examinations_exams_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamDetail"];
+                };
+            };
+        };
+    };
+    examinations_exams_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamDetail"];
+                };
+            };
+        };
+    };
+    examinations_exams_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedExamUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamDetail"];
+                };
+            };
+        };
+    };
+    examinations_exams_components_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComponentsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamDetail"];
+                };
+            };
+        };
+    };
+    examinations_exams_papers_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamPaper"][];
+                };
+            };
+        };
+    };
+    examinations_exams_papers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PapersAddRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamPaper"][];
+                };
+            };
+        };
+    };
+    examinations_exams_parts_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamDetail"];
+                };
+            };
+        };
+    };
+    examinations_exams_transition_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamTransitionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamDetail"];
+                };
+            };
+        };
+    };
+    examinations_papers_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paper_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPaperScheduleRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamPaper"];
+                };
+            };
+        };
+    };
+    examinations_schemes_list: {
+        parameters: {
+            query: {
+                institution: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingScheme"][];
+                };
+            };
+        };
+    };
+    examinations_schemes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchemeCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingScheme"];
+                };
+            };
+        };
+    };
+    examinations_schemes_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scheme_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingScheme"];
+                };
+            };
+        };
+    };
+    examinations_schemes_versions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scheme_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchemeVersionCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchemeVersion"];
+                };
+            };
+        };
+    };
+    examinations_schemes_adopt_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchemeAdoptRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradingScheme"][];
+                };
+            };
+        };
+    };
+    examinations_schemes_preview_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchemePreviewRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchemePreviewResult"];
                 };
             };
         };
