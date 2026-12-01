@@ -2163,6 +2163,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/examinations/exams/{exam_id}/runs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Result runs of an exam
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        get: operations["examinations_exams_runs_list"];
+        put?: never;
+        /**
+         * Process the exam's results (a new run)
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        post: operations["examinations_exams_runs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/examinations/exams/{exam_id}/transition/": {
         parameters: {
             query?: never;
@@ -2365,6 +2391,48 @@ export interface paths {
          *     authenticated sessions).
          */
         get: operations["examinations_papers_mine_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/examinations/runs/{run_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A run with its results (best first)
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        get: operations["examinations_runs_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/examinations/runs/{run_id}/compare/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What changed between two runs of the same exam
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        get: operations["examinations_runs_compare_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6186,6 +6254,28 @@ export interface components {
             /** Format: decimal */
             readonly weight: string;
         };
+        ExamResult: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly student: string;
+            readonly name: string;
+            readonly number: string;
+            /** Format: decimal */
+            readonly total: string;
+            /** Format: decimal */
+            readonly percentage: string;
+            /** Format: decimal */
+            readonly gpa: string | null;
+            readonly grade: string;
+            readonly passed: boolean;
+            readonly eligible: boolean;
+            readonly positions: {
+                [key: string]: number | null;
+            };
+            readonly subjects: components["schemas"]["ResultSubject"][];
+            readonly messages: unknown;
+        };
         /**
          * @description * `draft` - Draft
          *     * `scheduled` - Scheduled
@@ -7560,6 +7650,58 @@ export interface components {
             token: string;
             accept: boolean;
         };
+        ResultRun: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly exam: string;
+            readonly number: number;
+            readonly status: components["schemas"]["ResultRunStatusEnum"];
+            readonly draft: boolean;
+            /** Format: uuid */
+            readonly scheme_version: string;
+            readonly settings: unknown;
+            readonly input_hash: string;
+            /** Format: uuid */
+            readonly started_by: string | null;
+            /** Format: date-time */
+            readonly finished_at: string | null;
+            /** Format: date-time */
+            readonly published_at: string | null;
+            /** Format: date-time */
+            readonly unpublished_at: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly stale: boolean;
+            readonly students: number;
+        };
+        ResultRunDetail: {
+            run: components["schemas"]["ResultRun"];
+            results: components["schemas"]["ExamResult"][];
+        };
+        /**
+         * @description * `running` - Running
+         *     * `done` - Done
+         *     * `failed` - Failed
+         * @enum {string}
+         */
+        ResultRunStatusEnum: "running" | "done" | "failed";
+        ResultSubject: {
+            /** Format: uuid */
+            subject: string;
+            /** Format: decimal */
+            marks: string;
+            /** Format: decimal */
+            full_marks: string;
+            /** Format: decimal */
+            percentage: string;
+            letter: string;
+            /** Format: decimal */
+            point: string | null;
+            passed: boolean;
+            optional: boolean;
+            reasons: string[];
+        };
         RevealedIp: {
             ip: string;
         };
@@ -7650,6 +7792,21 @@ export interface components {
         };
         RuleTestResult: {
             results: unknown;
+        };
+        RunChange: {
+            /** Format: uuid */
+            student: string;
+            before: components["schemas"]["RunChangeValues"] | null;
+            after: components["schemas"]["RunChangeValues"] | null;
+        };
+        RunChangeValues: {
+            /** Format: decimal */
+            total: string;
+            /** Format: decimal */
+            gpa: string | null;
+            grade: string;
+            passed: boolean;
+            eligible: boolean;
         };
         SaveRequest: {
             version: number;
@@ -11475,6 +11632,48 @@ export interface operations {
             };
         };
     };
+    examinations_exams_runs_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultRun"][];
+                };
+            };
+        };
+    };
+    examinations_exams_runs_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultRun"];
+                };
+            };
+        };
+    };
     examinations_exams_transition_create: {
         parameters: {
             query?: never;
@@ -11706,6 +11905,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyPaper"][];
+                };
+            };
+        };
+    };
+    examinations_runs_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultRunDetail"];
+                };
+            };
+        };
+    };
+    examinations_runs_compare_list: {
+        parameters: {
+            query: {
+                with: string;
+            };
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunChange"][];
                 };
             };
         };

@@ -46,7 +46,8 @@ RULE_NAMESPACES = {
     "academics.promotion": {
         "description": "Promote a student when the rule is true",
         # Phase 8 M5: attendance figures of the student's current year (``attendance`` hook).
-        "variables": ["student.*", "attendance.*", "today"],
+        # Phase 9 M5: the year's published final result (``examinations`` hook).
+        "variables": ["student.*", "attendance.*", "exam.*", "today"],
         "result": "boolean",
     },
 }

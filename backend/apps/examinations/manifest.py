@@ -145,3 +145,13 @@ SETTINGS["examinations.marks_workflow"] = {
     "scopes": ["tenant", "institution"],
 }
 WORKFLOW_SUBJECTS = {"examinations.marks_sheet": {"label": "Marks sheet"}}
+
+# Phase 9 M5 (ADR-087): a tenant rule deciding eligibility (admit cards, results). Variables:
+# ``attendance.*`` (from the year's start to the exam) and ``result.*`` of the run.
+RULE_NAMESPACES = {
+    "examinations.eligibility": {
+        "description": "A student is eligible when the rule is true",
+        "variables": ["attendance.*", "result.*", "student.*"],
+        "result": "boolean",
+    },
+}

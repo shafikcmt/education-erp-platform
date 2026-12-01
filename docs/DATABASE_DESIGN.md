@@ -136,7 +136,7 @@ Object-level scopes (e.g. teacher → own sections; guardian → own children) a
 | `examinations_mark` (built; the planned `markentry`) | exam_id, paper_id (same exam: composite key), student_id, component_id + full_marks (composite key to the component's full marks), marks NUMERIC(6,2) (present: 0–full marks; otherwise null), status (present/absent/exempt/malpractice), remark |
 | `examinations_compositepart` (built) | exam_id (composite), source_id, weight (0–100; the sum is checked by the service) |
 | `examinations_resultrun` (built) | exam_id, number, status (running/done/failed), draft, scheme_version_id, settings JSONB, input_hash (SHA-256), started_by, finished_at, published_at/by, unpublished_at, unpublish_reason — at most one live publication per exam; only finished, non-draft runs publish |
-| `examinations_result` (built) | exam_id, run_id (same exam: composite key), student_id, total, percentage, gpa, grade, passed, eligible, positions JSONB, subjects JSONB, messages JSONB — derived; **never updated (trigger)** |
+| `examinations_result` (built) | exam_id, run_id (same exam: composite key), student_id, total, percentage, gpa, grade, passed, eligible, subjects JSONB (per subject: marks, percentage, letter, point, passed, credits, reasons), messages JSONB, positions JSONB (`section`, `class`, `institution`) — derived; **never updated (trigger)** |
 | `examinations_cumulative` (built) | student_id, year_id (null = overall), credits, points, cgpa, terms, computed_at — derived |
 
 ### 2.8 Fees & accounting (financial integrity critical)
@@ -254,3 +254,4 @@ Implemented in Phase 3 (migrations `tenancy.0001`–`0005`, `rbac.0005`–`0007`
 - 2026-11-28 — Phase 8 M7: the `attendance_record` partition evaluation is referenced in the conventions table (ADR-080); no schema change.
 - 2026-12-01 — Phase 9 M1 (ADR-083): the examinations tables as built (schemes and frozen versions, exams, units, components, papers, marks tied to their component's full marks, composite parts, result runs, results, cumulative), with standard tenant RLS, composite tenant/institution keys and two immutability triggers.
 - 2026-12-01 — Phase 9 M4: `examinations_paper.workflow_instance_id` (additive, nullable) for the optional moderation workflow.
+- 2026-12-01 — Phase 9 M5: result rows record each subject's credits (CGPA reads them) and the positions per scope.

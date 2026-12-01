@@ -295,7 +295,11 @@ TIMETABLE_PORTAL_UNITS: list[str] = ["apps.students.selectors.portal_units"]
 # Phase 8 M2: run after a register is submitted (absence alerts arrive in M5).
 ATTENDANCE_SUBMITTED_HANDLERS: list[str] = ["apps.attendance.alerts.on_register_submitted"]
 # Phase 8 M5: extra variables of ``academics.promotion`` rules (attendance percentage).
-STUDENTS_PROMOTION_CONTEXT: list[str] = ["apps.attendance.stats.promotion_context"]
+STUDENTS_PROMOTION_CONTEXT: list[str] = [
+    "apps.attendance.stats.promotion_context",
+    "apps.examinations.processing.promotion_context",
+]
+EXAMINATIONS_ELIGIBILITY_CONTEXT: list[str] = ["apps.attendance.stats.exam_context"]
 STUDENTS_ASSIGNED_UNITS: list[str] = [
     "apps.students.selectors.taught_units",
     "apps.staff.selectors.advised_units",
