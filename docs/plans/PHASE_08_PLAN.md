@@ -390,3 +390,4 @@ Absence alerts run as tenant tasks (no platform scope).
 - 2026-11-28 — §18.7 appended: M7 notes A34–A36.
 - 2026-11-28 — §18.8 appended: M8 notes A37–A41.
 - 2026-11-29 — §18.9 appended: M9 notes A42–A46; Phase 8 Complete, awaiting approval.
+- 2026-11-29 — Phase 8 approved by the owner (ADR-082); M9 merged in PR #96 (squash `b82718e`).

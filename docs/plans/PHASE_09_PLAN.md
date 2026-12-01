@@ -1,0 +1,385 @@
+# Phase 9 Plan — Examination and Results
+
+- **Status:** **Approved** (owner, 2026-12-01: "approval all ur recommended and continue develop same") with the recommended answers to Q1–Q9 (ADR-088). ADR-083 to ADR-088 Accepted.
+- **Depends on:**
+  - Phase 8 (**Approved** by the owner, 2026-11-29; ADR-082).
+  - Accepted ADRs:
+    - tenancy and isolation: ADR-009, ADR-043, ADR-046;
+    - modules and entitlements: ADR-050 to ADR-054;
+    - Customization (settings, rules, workflows, templates, presets): ADR-055 to ADR-062;
+    - academics, files: ADR-063, ADR-064;
+    - students, staff, timetable, relationship scopes: ADR-068 to ADR-074;
+    - attendance: ADR-076 to ADR-081 (the attendance percentage is a result input).
+- **Roadmap scope (`DEVELOPMENT_ROADMAP.md` Phase 9):**
+  - grading schemes (marks, letters, GPA/CGPA, divisions, configurable pass rules);
+  - exams and components;
+  - marks entry (locking, moderation, optimistic concurrency);
+  - result processing (reproducible);
+  - publish and unpublish (audited);
+  - report cards, transcripts and admit cards via templates, with PDF rendering verified for Bengali and Arabic script;
+  - merit positions;
+  - guardian and student result views.
+- **Roadmap exit criteria:**
+  - grading calculators unit-tested for each preset;
+  - PDF output verified for all scripts.
+- **Requirements:**
+  - EXM-01 (grading schemes), EXM-02 (exam setup, components, weightage), EXM-03 (marks entry with locking and moderation), EXM-04 (processing, publication, report cards, transcripts, merit): *must*, Phase 9;
+  - EXM-05 (admit cards, seat plans): *should*, Phase 9 (see Q7 for seat plans).
+- **Model sketch already in the docs:** `DATABASE_DESIGN.md` §2 (`examinations_gradingscheme`, `examinations_exam`, `examinations_markentry`, `examinations_result`). This plan refines it.
+- **Promise carried from Phase 7 (ADR-074 Q5):** server-side PDF arrives in Phase 9, for ID cards, transfer certificates and the attendance monthly register as well.
+
+## 1. Goals
+
+1. **One examination engine for every institution type, configured rather than coded.**
+   - A school or Alia madrasa may use a 5-point GPA with letter grades.
+   - A university uses a credit-weighted 4-point GPA and a CGPA.
+   - A Qawmi madrasa may use divisions.
+   - A coaching centre may use marks and percentages with merit positions.
+   - A training institute may use pass/fail.
+   - Each of these is a **grading scheme as data**, chosen per exam. There are no `if institution_type` branches.
+2. **Trustworthy marks.**
+   - Marks are entered only by the teachers of the offering (relationship scope, ADR-073) or by the exam controller.
+   - Two people entering the same sheet cannot silently overwrite each other.
+   - Every change after submission has a reason and is audited.
+   - Locked sheets change only through an audited unlock with step-up.
+3. **Reproducible results.**
+   - A result is a pure function of the marks, the frozen grading scheme version and the declared rules.
+   - Processing the same inputs again gives the same output, byte for byte. Each run records an input hash.
+   - Published results are a snapshot: they are never edited in place.
+4. **Correct documents in every script.** Report cards, transcripts, admit cards and tabulation sheets render as PDF with correctly shaped Bengali and Arabic text, verified automatically and by a person (§9).
+5. **Results reach families safely.** Results are visible only after publication, and only to the student and their guardians. The publication notifies them in-app, and unpublishing is audited.
+6. **The same guarantees as every phase:**
+   - RLS on every tenant table;
+   - permissions in views and services;
+   - module entitlement on every route;
+   - isolation tests;
+   - en and bn, mobile-first;
+   - tenant hosts stay disabled.
+
+## 2. Data model (proposed ADR-083)
+
+All tables are tenant-owned, with standard RLS (ENABLE + FORCE) and composite tenant/institution keys, as in Phases 6–8.
+
+- **`examinations_gradingscheme`** — a named scheme per institution, with immutable versions:
+  - code, name (i18n), kind `gpa | percentage | division | pass_fail`;
+  - `current_version`.
+- **`examinations_gradingschemeversion`** — the frozen definition:
+  - bands (ordered, non-overlapping percentage ranges → letter, grade point, label i18n, `is_fail`);
+  - pass rules (§4);
+  - GPA rounding and scale maximum;
+  - optional-subject rule;
+  - division cut-offs.
+  - Validated on save.
+  - **A version used by any processed result can never change.** Editing creates a new version (ADR-058 pattern).
+- **`examinations_exam`** — an assessment event:
+  - institution, academic year, term (optional), name (i18n), kind (`term | final | class_test | model_test | composite`);
+  - grading scheme version (pinned when the exam leaves draft);
+  - start and end dates;
+  - status `draft → scheduled → marks_open → marks_closed → processed → published`;
+  - the units (leaf or parent) it covers.
+- **`examinations_examcomponent`** — the parts of a paper, defined per exam with optional per-subject overrides:
+  - code (`written`, `mcq`, `practical`, `viva`, …), name (i18n);
+  - full marks, pass marks (optional; a separate component pass rule), weight;
+  - order.
+- **`examinations_paper`** — one exam × offering:
+  - date, start time, duration and room (optional, for admit cards and seat plans);
+  - full marks per component, which may override the exam default;
+  - marks sheet status `open | submitted | moderated | locked`;
+  - `version` (optimistic concurrency, as in ADR-077);
+  - entered by, submitted at, locked at.
+- **`examinations_mark`** — one row per paper × student × component:
+  - marks `NUMERIC(6,2)` (never float), status `present | absent | exempt | malpractice`;
+  - remark (short, optional);
+  - unique (paper, student, component).
+  - A database check keeps marks between 0 and the component's full marks. The full marks are copied onto the row, so the check needs no join.
+- **`examinations_compositepart`** — for `composite` exams (for example a final result = 30% midterm + 70% final): the source exam and its weight. Weights must sum to 100.
+- **`examinations_resultrun`** — one processing run:
+  - exam, run number, status `running | done | failed`, started by;
+  - the scheme version, a settings snapshot, and the SHA-256 of the canonical input set;
+  - published at, unpublished at (with reason).
+- **`examinations_result`** — one per run × student:
+  - totals, percentage, GPA (`NUMERIC(4,2)`), letter or division, pass/fail;
+  - positions (§6);
+  - a JSONB `subjects` array: per subject, marks per component, total, letter, grade point and pass/fail.
+  - Derived and never edited.
+- **`examinations_cumulative`** — CGPA per student per year and overall, for credit-based institutions. It is derived from published term results, recomputed when a result is published or unpublished, and never edited.
+- **Roster:** the students of a paper are the active enrollments of the offering's unit on the exam's start date (Phase 7). Students enrolled later appear only if the controller adds them (audited).
+
+## 3. Grading schemes and presets (EXM-01)
+
+- **Presets carry starting schemes as data** (a new **v4 preset version**; presets stay immutable and opt-in, ADR-058).
+  - Adopting v4 creates the institution's schemes as **editable copies**.
+  - Institutions on v1–v3 can create schemes from the same catalogue in Studio.
+  - **These scheme contents are drafts to verify with real institutions and boards (ADR-060 Q4).** They are not authoritative rules and are not presented as such.
+
+| Preset | Starting scheme (draft) |
+|---|---|
+| school, madrasa (Alia-style) | 5-point GPA with letter bands (A+ … F) as commonly used for Bangladesh secondary and higher-secondary results; any failed subject fails the whole result; an optional-subject bonus rule (points above a threshold are added) |
+| college | the same 5-point scheme |
+| university | a credit-weighted 4-point scale with letter bands, CGPA over terms |
+| madrasa (Qawmi-style) | a division scheme; the division names and cut-offs are placeholders to confirm with madrasa users (Q2) |
+| coaching | percentage with merit positions; no letter grades |
+| training | pass/fail at a configurable percentage |
+
+- **Nothing is country-specific in code:** band tables, scales, rounding and pass rules are data, and any tenant can define a different scheme.
+
+## 4. Pass rules and rule namespace
+
+- **Declarative pass rules in the scheme version:**
+  - pass marks per component (for example written and MCQ passed separately);
+  - pass percentage per subject;
+  - "any failed subject fails the result";
+  - a minimum overall percentage or GPA;
+  - the optional-subject rule.
+- **A new rule namespace `examinations.eligibility`** (ADR-055 evaluator, true/false) for extra conditions a tenant writes. Example: "attendance.percent ≥ 75" to sit an exam (admit card) or to be marked eligible in the result.
+  - Variables: `attendance.percent` (from Phase 8), student fields, `result.gpa`, `result.failed_subjects` and `result.percentage` (for the result stage).
+  - A rule that fails to evaluate blocks nothing silently. It is reported to the controller as an error on that student.
+- **The `academics.promotion` namespace** (Phase 6) gains `exam.gpa`, `exam.percentage` and `exam.failed_subjects` from the year's final published result. This completes the promotion inputs promised in Phase 7 §2.
+
+## 5. Marks entry and moderation (proposed ADR-084, EXM-03)
+
+- **Who may enter:**
+  - `examinations.marks.enter`: only papers of offerings the member teaches (`OfferingTeacher`, ADR-073), while the exam is `marks_open`.
+  - `examinations.marks.moderate` (MFA): any paper in the member's institution or campus scope (exam controller, coordinator).
+- **Flow:**
+  1. Open the paper's marks sheet: roster × components, current values, full marks.
+  2. Save in one request: all `{student, component, marks, status}` with the sheet's `version`. A stale version returns **409**, the same pattern and UI as attendance.
+  3. Submit: the teacher declares the sheet complete. Every student needs a mark or a status in every component.
+  4. Moderation:
+     - Built-in: the controller reviews, may adjust marks with a **mandatory reason**, and locks the sheet.
+     - If the tenant has published a workflow for the subject `examinations.marks_sheet`, that workflow is used instead (Phase 5 engine: multi-step, guards, SLA).
+  5. Locked sheets feed processing. Unlocking needs `examinations.marks.moderate`, a reason, MFA and a fresh step-up, and it marks the exam's last run as stale.
+- **Audit:** one event per save (`examinations.marks.saved`) with ids and old → new values (as strings, at most 50, plus a count; the Phase 8 audit format), plus submit, moderate, lock and unlock events. No student names in audit.
+- **Import:** a CSV upload per paper (the same columns as the export), validated row by row, through the formula-safe spreadsheet helpers in `apps.core.spreadsheets`.
+- **Not in Phase 9:** double-blind entry by two examiners (Q5).
+
+## 6. Result processing (proposed ADR-085, EXM-04)
+
+- **The calculator is a pure module** (`examinations/calculator.py`): inputs → outputs, with no database or clock access. This is what the exit criterion "grading calculators unit-tested for each preset" tests.
+  - Per subject: weighted component totals → percentage → band → letter and grade point; component and subject pass rules.
+  - Per student: total, percentage, GPA (credit-weighted when the offering has credits), the optional-subject rule, the overall letter or division, pass or fail.
+  - **Decimal arithmetic only**, with explicit rounding per scheme (`ROUND_HALF_UP` by default, configurable). Ties never depend on float noise.
+  - Composite exams combine the source exams' subject percentages by weight before banding.
+- **Merit positions:**
+  - computed per section (leaf unit), per class (parent unit) and per institution, as configured;
+  - ordering: passed before failed, then GPA, then total marks, then a configurable tie-break;
+  - ranking style `standard` (1, 2, 2, 4) or `dense` (1, 2, 2, 3), as a setting;
+  - students who failed can be shown without a position (setting).
+- **The run:**
+  - It runs as a tenant task (no platform scope).
+  - It needs every paper locked, or it is a **draft run** that is clearly marked and never publishable.
+  - It writes `resultrun` and `result` rows in one transaction, with the input hash.
+  - Re-running creates run *n*+1. Earlier runs are kept for comparison, and the UI shows what changed between two runs.
+- **Reproducibility test:** the same fixture processed twice gives identical rows and the same hash. A property test checks that the order of input rows never changes the output.
+
+## 7. Publication and family views
+
+- **Publish** (`examinations.result.publish`, MFA and step-up):
+  - publishes one finished run;
+  - sets the exam to `published`;
+  - sends in-app notifications to students and to guardians with `receives_notices` and a portal login, after commit, once per student per exam;
+  - email follows `examinations.notify_email` (off by default); SMS waits for Phase 14.
+- **Unpublish:** same permission, a mandatory reason, audited. The rows are kept; the portal hides the result.
+- **Changing a published result:** an unlock → re-process → publish of run *n*+1. The history of runs stays.
+- **Portal (`parent_portal`):** published results per child (or one's own), subject breakdown, position if shown, the report card PDF, and the transcript for credit-based institutions.
+  - The relation check is the Phase 7 child/own scope.
+  - Unpublished and draft results are invisible (404).
+
+## 8. Admit cards, seat plans and documents (EXM-05)
+
+- **Admit cards:**
+  - generated per exam for the students who pass the `examinations.eligibility` rule (when one is set);
+  - list the student's papers with dates, times and rooms;
+  - template kind `examinations.admit_card`.
+- **Seat plans (Q7):**
+  - assign students of a paper session to rooms (timetable `Room`, Phase 7) by capacity, in roll order, with an optional pattern to mix classes;
+  - printable per room;
+  - template kind `examinations.seat_plan`.
+- **Document template kinds** (sandboxed Jinja2, ADR-056; plain-dict contexts with ids and display values only):
+  - `examinations.report_card`;
+  - `examinations.transcript`;
+  - `examinations.admit_card`;
+  - `examinations.tabulation_sheet` (a whole unit's results);
+  - `examinations.seat_plan`.
+- Each kind has a default template in en and bn, shipped with the module.
+- **CSV exports** (formula-safe): tabulation sheet, marks sheets, merit list.
+
+## 9. PDF rendering (proposed ADR-086)
+
+- **Engine (recommendation): WeasyPrint** (HTML/CSS → PDF) in the API and worker images.
+  - It uses Pango and HarfBuzz for text shaping, which handle Bengali conjuncts and Arabic joining and RTL.
+  - It renders the same sandboxed HTML the templates already produce.
+  - No browser runs in production.
+  - **New dependency:** a Python package plus system libraries (Pango, HarfBuzz, fontconfig) in both images. The image size, Trivy results and licences are reported in the M7 PR before merging.
+  - Alternatives considered:
+    - headless Chromium: larger image and attack surface;
+    - a separate rendering service such as Gotenberg: one more container to run and secure;
+    - ReportLab: no HTML templates, and weaker complex-script shaping.
+- **Fonts:** Noto Sans, Noto Sans Bengali and Noto Naskh Arabic, under the SIL Open Font License (free, no purchase). They are bundled in the images and pinned by checksum. Templates can only use these bundled fonts, never remote ones.
+- **Safety:**
+  - rendering happens inside a tenant task, with no network access for the renderer (a URL fetcher that refuses every URL, so templates cannot load external resources);
+  - page and time limits;
+  - the output is stored under tenant-prefixed keys in `files` (ADR-064) and served by short-lived presigned URLs;
+  - generated files expire after a retention period (`examinations.document_retention_days`, default 30) and are re-rendered on demand.
+- **Script verification (the exit criterion):**
+  1. **Automated:**
+     - render fixtures in English, Bengali (including conjuncts such as ক্ষ, ঙ্গ, ন্ত্র and vowel signs) and Arabic (joined letters, RTL lines);
+     - check that the expected fonts are embedded;
+     - check that extracted text round-trips;
+     - rasterise the pages and compare them with approved reference images within a small tolerance.
+  2. **Human:** the owner (or a person they choose) reviews the sample PDFs attached to the M7 PR. The automated checks catch regressions; a person confirms the shaping is correct.
+- **Retrofit:** the Phase 7 ID cards and transfer certificates and the Phase 8 monthly register gain a "Download PDF" through the same service (the ADR-074 Q5 promise).
+
+## 10. Permissions (new codes, proposal)
+
+The names follow the codes already reserved in the role templates (`examinations.marks.enter`, `examinations.exam.manage`, `examinations.result.publish`, `examinations.result.view_own`).
+
+| Code | Purpose | MFA |
+|---|---|---|
+| `examinations.scheme.manage` | create and version grading schemes | yes |
+| `examinations.exam.manage` | create exams, components, papers, schedules; open and close marks | |
+| `examinations.exam.view` | view exams and papers in scope | |
+| `examinations.marks.enter` | enter marks for papers of offerings one teaches | |
+| `examinations.marks.view` | view marks sheets in scope | |
+| `examinations.marks.moderate` | edit any sheet in scope with a reason, lock and unlock | yes |
+| `examinations.result.process` | run processing, compare runs | |
+| `examinations.result.view` | view results and positions in scope (staff) | |
+| `examinations.result.publish` | publish and unpublish | yes |
+| `examinations.result.view_own` | the student's and guardian's published results (portal) | |
+| `examinations.document.generate` | admit cards, report cards, transcripts, tabulation sheets, seat plans (PDF and CSV) | |
+
+- **Step-up** is required for unlocking a sheet, publishing and unpublishing.
+- The catalogue grows from **116 to 127 codes**. `examinations.result.view_own` is already named in the student template; guardians read their children's results through it and the child relation.
+
+**Role templates:**
+
+| Role | New permissions |
+|---|---|
+| owner, institution admin | all |
+| campus admin | all in campus scope except `scheme.manage` |
+| exam controller | scheme manage, exam manage/view, marks view/moderate, result process/view/publish, document generate |
+| academic coordinator | exam view, marks view, result view, document generate |
+| teacher | marks enter (already listed), exam view |
+| class teacher | exam view, result view (own units through the scope), document generate (own units) |
+| guardian, student | result view_own |
+
+## 11. Studio settings (namespace `examinations`)
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `examinations.merit_ranking` | `standard` | `standard` (1, 2, 2, 4) or `dense` (1, 2, 2, 3) |
+| `examinations.merit_scopes` | `[section, class]` | where positions are computed |
+| `examinations.position_for_failed` | `false` | whether failed students get a position |
+| `examinations.show_position_on_card` | `true` | print positions on report cards |
+| `examinations.absent_counts_as` | `zero` | `zero` or `fail` for an absent component |
+| `examinations.notify_email` | `false` | also email the publication notice |
+| `examinations.document_retention_days` | `30` | generated PDFs expire and are re-rendered on demand |
+
+## 12. Platform operations (catalogue additions)
+
+| # | Operation | Actor | Mechanism |
+|---|---|---|---|
+| P30 | Generated-document cleanup: delete expired PDFs of every tenant (`files` records and objects) | system | I (per-tenant iteration) |
+
+Processing, rendering and publication notices run as tenant tasks (no platform scope).
+
+## 13. API and frontend
+
+- **API** (tenant host, module-gated `examinations`):
+  - `/api/v1/examinations/schemes/` (list, versions, create version, preview a calculation);
+  - `/api/v1/examinations/exams/` (CRUD, components, papers, status transitions, composite parts);
+  - `/api/v1/examinations/papers/{id}/marks/` (sheet, save, submit, moderate, lock, unlock, CSV import and export);
+  - `/api/v1/examinations/exams/{id}/runs/` (process, list, compare, publish, unpublish);
+  - `/api/v1/examinations/results/…` (tabulation, merit list, per student);
+  - `/api/v1/examinations/documents/…` (request a PDF, poll its status, presigned download);
+  - `/api/v1/portal/children/{id}/results/` (portal).
+  - OpenAPI and the generated client.
+- **Frontend (en and bn, mobile-first):**
+  - grading scheme editor with a live "try a mark" preview;
+  - exam setup (components, papers, schedule);
+  - **marks entry sheet:** keyboard-friendly on a laptop, one student per card on a phone, with full-marks validation as you type, a sticky Save/Submit bar and the 409 dialog;
+  - moderation queue (submitted sheets, adjust with a reason, lock);
+  - processing (run, draft badge, compare runs), publish and unpublish dialogs with step-up;
+  - tabulation and merit views with CSV download;
+  - admit cards, report cards, transcripts and seat plans (generate and download PDF);
+  - portal results view with the report card download.
+
+## 14. Milestones
+
+| # | Scope |
+|---|---|
+| M1 | Data model: schemes and versions, exams, components, papers, marks, composite parts, runs, results, cumulative; RLS and composite keys; settings; permission codes and role templates; isolation tests |
+| M2 | Grading calculator (pure) and v4 preset schemes; unit tests per preset, property tests, the reproducibility hash |
+| M3 | Exam setup services and API: exams, components, papers, schedule, status transitions, composite exams |
+| M4 | Marks entry: sheets, save with optimistic concurrency, submit, built-in moderation and the workflow subject, lock and unlock with step-up, CSV import and export, audit; scope tests |
+| M5 | Processing runs, merit positions, run comparison, CGPA; the `examinations.eligibility` namespace; promotion variables |
+| M6 | Publication and unpublication, notifications, portal endpoints |
+| M7 | PDF service (WeasyPrint, bundled fonts, no-network fetcher, limits, storage, P30); script verification (automated plus sample PDFs for the owner); report card, transcript, admit card, tabulation and seat plan templates; ID card, TC and monthly register PDF retrofit |
+| M8 | Seat plans (if approved, Q7) |
+| M9 | Frontend for M1–M8 (en and bn) |
+| M10 | E2E (a teacher enters marks on a phone, the controller moderates and locks, results are processed and published, a guardian sees the result and downloads the report card PDF), docs, security self-review |
+
+## 15. Proposed ADRs
+
+- **ADR-083:** the examinations data model; grading schemes as immutable versioned data pinned by exams; marks with a database range check; composite exams by weight; results and CGPA as derived, never-edited rows.
+- **ADR-084:** marks entry by relationship scope (offering teachers) or `examinations.marks.moderate`; a sheet version for optimistic concurrency; submit → moderate → lock (built-in, or a published workflow); unlock with a reason and step-up; audit without names.
+- **ADR-085:** result processing as a pure Decimal calculator; numbered runs with an input hash; only fully locked runs are publishable; merit positions with configurable ranking style and scopes; publication audited with step-up; unpublication keeps the rows.
+- **ADR-086:** PDF rendering with WeasyPrint and bundled Noto fonts (OFL), no network access for the renderer, tenant-prefixed storage with expiry (P30), automated plus human script verification.
+- **ADR-087:** the `examinations.eligibility` rule namespace (attendance percentage and result variables) and the promotion variables from published results.
+- **ADR-088:** the owner's answers to the §16 questions (Accepted 2026-12-01: all recommendations).
+
+## 16. Questions for the owner
+
+1. **Starting schemes:** ship the §3 schemes as **draft** preset data (a 5-point GPA for school, college and Alia-style madrasa; a 4-point credit-weighted scale with CGPA for university; percentage for coaching; pass/fail for training), always editable per institution and to be checked with real institutions? **Recommendation:** yes. It gives a same-day start without claiming official accuracy.
+2. **Qawmi-style division scheme:** ship placeholder division names and cut-offs, marked as to-be-confirmed, or ship no madrasa division scheme until a madrasa user supplies the rules? **Recommendation:** ship it clearly marked as a placeholder, so the division mechanism is tested end to end; replace the values when real rules arrive.
+3. **PDF engine:** WeasyPrint with bundled Noto fonts (a new dependency with system libraries in the images), as in §9? **Recommendation:** yes. It renders the existing HTML templates, shapes Bengali and Arabic through HarfBuzz and needs no browser in production. The sample PDFs come to you for review before merging.
+4. **Moderation:** a built-in submit → controller review → lock, with tenants free to publish a multi-step workflow instead? **Recommendation:** yes.
+5. **Double-blind entry** (two examiners enter independently and differences are reconciled): not in Phase 9, added later if an institution needs it? **Recommendation:** yes. It doubles the entry work, and most schools enter once and then moderate.
+6. **Merit defaults:** `standard` ranking (1, 2, 2, 4); positions per section and per class; failed students without a position; positions on the report card, all as settings? **Recommendation:** yes.
+7. **Seat plans (EXM-05, *should*):** build simple room seat plans (capacity, roll order, optional class mixing) as M8, or move them to a later phase? **Recommendation:** build the simple version in M8. It reuses the Phase 7 rooms and helps exam days, but it can be dropped without affecting the rest.
+8. **Notification of results:** in-app to students and guardians with portal logins on publication; email optional (off); SMS in Phase 14 after your provider decision? **Recommendation:** yes, the same as Phase 8.
+9. **Phase 8 follow-ups:** fix the two Phase 8 residual risks you approved for later (leave attachments; a follow-up alert after a correction) in Phase 14 with guardian communication, not in Phase 9? **Recommendation:** yes (ADR-082).
+
+## 17. Exit criteria
+
+- **Grading calculators:**
+  - unit-tested for each preset's starting scheme, with hand-computed expected results, including boundary marks, absent components, the optional-subject rule, composite weights and credit weighting;
+  - property tests show that the input order never changes the output;
+  - the same inputs give the same hash.
+- **PDF:**
+  - report card, transcript and admit card PDFs pass the automated checks for English, Bengali and Arabic (fonts embedded, text round-trip, image comparison);
+  - the sample PDFs are reviewed and accepted by the owner.
+- **Real-stack E2E:**
+  - a teacher enters marks on a **mobile viewport** and submits;
+  - the controller moderates and locks;
+  - the results are processed and published;
+  - a guardian sees the published result in the portal and downloads the report card PDF;
+  - an unpublished result stays invisible.
+- **Scope tests, allowed and denied:**
+  - teachers enter only their offerings;
+  - `moderate` covers its scope;
+  - guardians see only their children's published results;
+  - 404 for hidden exams, papers and results.
+- **Concurrency:**
+  - two saves with the same sheet version: one wins, one gets 409;
+  - duplicate marks rows are impossible (database constraints);
+  - marks outside 0–full marks are refused by the database.
+- **Integrity:**
+  - a scheme version used by a run cannot change;
+  - only fully locked runs can be published;
+  - unlocking marks the run stale;
+  - publish and unpublish are audited with step-up.
+- **Platform gates:**
+  - every new tenant table has RLS and isolation tests;
+  - the URL audit, catalogue completeness (127 codes, P1–P30), host-route review and migration check pass.
+- **Quality and docs:**
+  - tests, lint, type checks, OpenAPI drift, Trivy (with the new image libraries), E2E and CI all pass;
+  - the docs, progress file, decision log and security self-review are updated.
+
+## 18. Implementation notes (appended during implementation)
+
+_None yet._
+
+### Change notes
+- 2026-11-29 — Created (Proposed) after the owner approved Phase 8 (ADR-082).
+- 2026-12-01 — Approved by the owner with all recommended answers (ADR-083 to ADR-088 Accepted).
