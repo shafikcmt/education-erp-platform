@@ -3225,6 +3225,220 @@ paths:
               schema:
                 $ref: '#/components/schemas/ExamPaper'
           description: ''
+  /api/v1/examinations/papers/{paper_id}/marks/:
+    get:
+      operationId: examinations_papers_marks_retrieve
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: A paper's marks sheet
+      parameters:
+      - in: path
+        name: paper_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarksSheet'
+          description: ''
+  /api/v1/examinations/papers/{paper_id}/marks/csv/:
+    get:
+      operationId: examinations_papers_marks_csv_retrieve
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Download a marks sheet as CSV (formula-safe)
+      parameters:
+      - in: path
+        name: paper_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          description: CSV
+  /api/v1/examinations/papers/{paper_id}/marks/import/:
+    post:
+      operationId: examinations_papers_marks_import_create
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Import marks from CSV text (the export's columns)
+      parameters:
+      - in: path
+        name: paper_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarksImportRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarksSheet'
+          description: ''
+  /api/v1/examinations/papers/{paper_id}/marks/lock/:
+    post:
+      operationId: examinations_papers_marks_lock_create
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Lock a submitted sheet (moderators)
+      parameters:
+      - in: path
+        name: paper_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SheetVersionRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarksSheet'
+          description: ''
+  /api/v1/examinations/papers/{paper_id}/marks/save/:
+    post:
+      operationId: examinations_papers_marks_save_create
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Save marks (with the sheet's version)
+      parameters:
+      - in: path
+        name: paper_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarksSaveRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarksSheet'
+          description: ''
+  /api/v1/examinations/papers/{paper_id}/marks/submit/:
+    post:
+      operationId: examinations_papers_marks_submit_create
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Submit a complete marks sheet
+      parameters:
+      - in: path
+        name: paper_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SheetVersionRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarksSheet'
+          description: ''
+  /api/v1/examinations/papers/{paper_id}/marks/unlock/:
+    post:
+      operationId: examinations_papers_marks_unlock_create
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Unlock a sheet (moderators; MFA and step-up)
+      parameters:
+      - in: path
+        name: paper_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SheetUnlockRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarksSheet'
+          description: ''
+  /api/v1/examinations/papers/mine/:
+    get:
+      operationId: examinations_papers_mine_list
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Papers I enter marks for (exams with marks open)
+      tags:
+      - examinations
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MyPaper'
+          description: ''
   /api/v1/examinations/schemes/:
     get:
       operationId: examinations_schemes_list
@@ -10686,6 +10900,53 @@ components:
           description: Shown once (ADR-038); then 410.
       required:
       - manual_key
+    MarkCell:
+      type: object
+      properties:
+        component:
+          type: string
+          format: uuid
+        marks:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+        status:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/MarkStatusEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        remark:
+          type: string
+      required:
+      - component
+      - marks
+      - remark
+      - status
+    MarkEntryRequest:
+      type: object
+      properties:
+        student:
+          type: string
+          format: uuid
+        component:
+          type: string
+          format: uuid
+        marks:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/MarkStatusEnum'
+          default: present
+        remark:
+          type: string
+          maxLength: 160
+      required:
+      - component
+      - student
     MarkReadRequest:
       type: object
       properties:
@@ -10697,6 +10958,99 @@ components:
           maxItems: 200
       required:
       - ids
+    MarkRow:
+      type: object
+      properties:
+        student_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        number:
+          type: string
+        roll_number:
+          type: string
+        cells:
+          type: array
+          items:
+            $ref: '#/components/schemas/MarkCell'
+      required:
+      - cells
+      - name
+      - number
+      - roll_number
+      - student_id
+    MarkStatusEnum:
+      enum:
+      - present
+      - absent
+      - exempt
+      - malpractice
+      type: string
+      description: |-
+        * `present` - Present
+        * `absent` - Absent
+        * `exempt` - Exempt
+        * `malpractice` - Malpractice
+    MarksImportRequest:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        csv:
+          type: string
+          minLength: 1
+          maxLength: 500000
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - csv
+      - version
+    MarksSaveRequest:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/MarkEntryRequest'
+          maxItems: 5000
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - entries
+      - version
+    MarksSheet:
+      type: object
+      properties:
+        paper:
+          $ref: '#/components/schemas/ExamPaper'
+        exam_status:
+          $ref: '#/components/schemas/ExamStatusEnum'
+        components:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamComponent'
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/MarkRow'
+        can_enter:
+          type: boolean
+        can_moderate:
+          type: boolean
+      required:
+      - can_enter
+      - can_moderate
+      - components
+      - exam_status
+      - paper
+      - rows
     Me:
       type: object
       properties:
@@ -10989,6 +11343,85 @@ components:
           maxLength: 16
       required:
       - unit
+    MyPaper:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        exam:
+          type: string
+          format: uuid
+          readOnly: true
+        offering:
+          type: string
+          format: uuid
+          readOnly: true
+        subject_name:
+          type: string
+          readOnly: true
+        unit_name:
+          type: string
+          readOnly: true
+        date:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        start_time:
+          type: string
+          format: time
+          readOnly: true
+          nullable: true
+        duration_minutes:
+          type: integer
+          readOnly: true
+          nullable: true
+        room_ref:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        state:
+          allOf:
+          - $ref: '#/components/schemas/PaperStateEnum'
+          readOnly: true
+        version:
+          type: integer
+          readOnly: true
+        submitted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        locked_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        exam_name:
+          type: string
+          readOnly: true
+        exam_status:
+          type: string
+          readOnly: true
+      required:
+      - date
+      - duration_minutes
+      - exam
+      - exam_name
+      - exam_status
+      - id
+      - locked_at
+      - offering
+      - room_ref
+      - start_time
+      - state
+      - subject_name
+      - submitted_at
+      - unit_name
+      - version
     Notification:
       type: object
       properties:
@@ -11018,6 +11451,9 @@ components:
       - link
       - read_at
       - title
+    NullEnum:
+      enum:
+      - null
     OfferResponseRequest:
       type: object
       properties:
@@ -13414,6 +13850,23 @@ components:
       - levels
       - section_enabled
       - semester_based
+    SheetUnlockRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 300
+      required:
+      - reason
+    SheetVersionRequest:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+      required:
+      - version
     SignupAccepted:
       type: object
       properties:

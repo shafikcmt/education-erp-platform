@@ -134,3 +134,14 @@ SETTINGS["examinations.starting_schemes"] = {
     "default": [],
     "scopes": ["tenant", "institution"],
 }
+
+# Phase 9 M4 (ADR-084, ADR-088 Q4): marks sheets may run through a tenant workflow instead of
+# the built-in submit -> review -> lock. Its start permission should be
+# ``examinations.marks.enter`` so the subject teacher can start it on submit.
+SETTINGS["examinations.marks_workflow"] = {
+    "description": "Key of the published workflow that submitted marks sheets run through",
+    "schema": {"type": "string", "pattern": "^([a-z][a-z0-9_]{1,63})?$"},
+    "default": "",
+    "scopes": ["tenant", "institution"],
+}
+WORKFLOW_SUBJECTS = {"examinations.marks_sheet": {"label": "Marks sheet"}}

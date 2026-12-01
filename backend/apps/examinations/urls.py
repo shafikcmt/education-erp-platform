@@ -2,6 +2,7 @@
 
 from django.urls import path
 
+from apps.examinations.api import marks_views as m
 from apps.examinations.api import views as v
 
 app_name = "examinations"
@@ -32,5 +33,36 @@ urlpatterns = [
     path(
         "examinations/exams/<str:exam_id>/papers/", v.ExamPapersView.as_view(), name="exam-papers"
     ),
+    path("examinations/papers/mine/", m.MyPapersView.as_view(), name="papers-mine"),
     path("examinations/papers/<str:paper_id>/", v.PaperScheduleView.as_view(), name="paper"),
+    # Phase 9 M4: marks entry
+    path("examinations/papers/<str:paper_id>/marks/", m.MarksSheetView.as_view(), name="marks"),
+    path(
+        "examinations/papers/<str:paper_id>/marks/save/",
+        m.MarksSaveView.as_view(),
+        name="marks-save",
+    ),
+    path(
+        "examinations/papers/<str:paper_id>/marks/submit/",
+        m.MarksSubmitView.as_view(),
+        name="marks-submit",
+    ),
+    path(
+        "examinations/papers/<str:paper_id>/marks/lock/",
+        m.MarksLockView.as_view(),
+        name="marks-lock",
+    ),
+    path(
+        "examinations/papers/<str:paper_id>/marks/unlock/",
+        m.MarksUnlockView.as_view(),
+        name="marks-unlock",
+    ),
+    path(
+        "examinations/papers/<str:paper_id>/marks/csv/", m.MarksCsvView.as_view(), name="marks-csv"
+    ),
+    path(
+        "examinations/papers/<str:paper_id>/marks/import/",
+        m.MarksImportView.as_view(),
+        name="marks-import",
+    ),
 ]

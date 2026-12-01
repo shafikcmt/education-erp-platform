@@ -475,6 +475,29 @@ Processing, rendering and publication notices run as tenant tasks (no platform s
 - **Not in M3:** marks entry (M4), runs (M5), publication (M6), the frontend (M9).
 - **Verification (local, not GitHub CI):** backend **1201 passed, 9 skipped**, coverage 93.59%; lint, types, import contracts, migration check and OpenAPI are clean.
 
+### 18.4 M4 — marks entry and moderation (2026-12-01, branch `feat/phase-09-m4`)
+
+- **`examinations/marks.py`:**
+  - **Who:**
+    - **Enter:** `marks.enter` plus teaching the paper's offering, while the exam is `marks_open` and the sheet is `open`.
+    - **Moderate:** `marks.moderate` for the institution or the offering unit's campus.
+    - **View:** `marks.view` for the same scope, or either of the above.
+    - Hidden sheets answer 404.
+  - **The sheet:** the offering unit's roster on the exam's start date × the components that apply to the paper's subject (a subject's component replaces the exam-wide one of the same code).
+  - **Save:** one request with the sheet's `version`.
+    - A stale version → `StaleSheet` (409, `stale_sheet`).
+    - Students outside the roster, components that do not apply, marks outside 0–full marks and a present student without marks are refused.
+    - The audit event records `"<student>:<code>:<old>><new>"` strings (at most 50) and a count.
+  - **Submit:** needs a mark or a status for every student in every component (`open → submitted`). If `examinations.marks_workflow` names a published workflow (subject `examinations.marks_sheet`), it starts here at the unit's campus scope, and **lock waits until it has finished**.
+  - **Moderation:** a moderator's save after submission needs a reason and makes the sheet `moderated`.
+    - **Lock:** `submitted | moderated → locked`.
+    - **Unlock** needs a reason, plus MFA and a fresh step-up at the API: `locked → moderated`. `locked_at` keeps the last lock time, so the runs (M5) can tell that the marks changed since a run.
+  - **CSV:** export with `number, roll, name` and one column per component code, formula-safe. Import uses the same columns; status words are allowed and empty cells are skipped. Every problem is reported with its line number (at most 2 000 rows).
+- **Model:** `Paper.workflow_instance_id` (migration `0003`, additive). A new setting `examinations.marks_workflow` and the workflow subject `examinations.marks_sheet`.
+- **API** (8 routes): my papers (exams with marks open); the sheet; save, submit, lock, unlock; CSV download and import. Four new audit events.
+- **Not in M4:** double-blind entry (ADR-088 Q5).
+- **Verification (local, not GitHub CI):** backend **1208 passed, 9 skipped**, coverage 93.66%; lint, types, import contracts, migration check and OpenAPI are clean.
+
 ### Change notes
 - 2026-11-29 — Created (Proposed) after the owner approved Phase 8 (ADR-082).
 - 2026-12-01 — Approved by the owner with all recommended answers (ADR-083 to ADR-088 Accepted).

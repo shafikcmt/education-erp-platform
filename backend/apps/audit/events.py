@@ -167,6 +167,10 @@ EVENTS: dict[str, frozenset[str]] = {
     "examinations.exam.parts_set": frozenset({"count"}),
     "examinations.exam.transitioned": frozenset({"previous", "status"}),
     "examinations.paper.scheduled": frozenset({"date"}),
+    "examinations.marks.saved": frozenset({"changes", "changed", "moderated", "reason_given"}),
+    "examinations.marks.submitted": frozenset({"workflow"}),
+    "examinations.marks.locked": frozenset(),
+    "examinations.marks.unlocked": frozenset({"reason_given"}),
     # staff (Phase 7 M3); names, phones and emails are never logged
     "staff.department.created": frozenset({"ref"}),
     "staff.department.updated": frozenset({"fields"}),

@@ -2205,6 +2205,174 @@ export interface paths {
         patch: operations["examinations_papers_partial_update"];
         trace?: never;
     };
+    "/api/v1/examinations/papers/{paper_id}/marks/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A paper's marks sheet
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        get: operations["examinations_papers_marks_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/examinations/papers/{paper_id}/marks/csv/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download a marks sheet as CSV (formula-safe)
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        get: operations["examinations_papers_marks_csv_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/examinations/papers/{paper_id}/marks/import/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import marks from CSV text (the export's columns)
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        post: operations["examinations_papers_marks_import_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/examinations/papers/{paper_id}/marks/lock/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lock a submitted sheet (moderators)
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        post: operations["examinations_papers_marks_lock_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/examinations/papers/{paper_id}/marks/save/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save marks (with the sheet's version)
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        post: operations["examinations_papers_marks_save_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/examinations/papers/{paper_id}/marks/submit/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit a complete marks sheet
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        post: operations["examinations_papers_marks_submit_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/examinations/papers/{paper_id}/marks/unlock/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unlock a sheet (moderators; MFA and step-up)
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        post: operations["examinations_papers_marks_unlock_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/examinations/papers/mine/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Papers I enter marks for (exams with marks open)
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        get: operations["examinations_papers_mine_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/examinations/schemes/": {
         parameters: {
             query?: never;
@@ -6497,8 +6665,61 @@ export interface components {
             /** @description Shown once (ADR-038); then 410. */
             manual_key: string;
         };
+        MarkCell: {
+            /** Format: uuid */
+            component: string;
+            /** Format: decimal */
+            marks: string | null;
+            status: (components["schemas"]["MarkStatusEnum"] | components["schemas"]["NullEnum"]) | null;
+            remark: string;
+        };
+        MarkEntryRequest: {
+            /** Format: uuid */
+            student: string;
+            /** Format: uuid */
+            component: string;
+            /** Format: decimal */
+            marks?: string | null;
+            /** @default present */
+            status: components["schemas"]["MarkStatusEnum"];
+            remark?: string;
+        };
         MarkReadRequest: {
             ids: string[];
+        };
+        MarkRow: {
+            /** Format: uuid */
+            student_id: string;
+            name: string;
+            number: string;
+            roll_number: string;
+            cells: components["schemas"]["MarkCell"][];
+        };
+        /**
+         * @description * `present` - Present
+         *     * `absent` - Absent
+         *     * `exempt` - Exempt
+         *     * `malpractice` - Malpractice
+         * @enum {string}
+         */
+        MarkStatusEnum: "present" | "absent" | "exempt" | "malpractice";
+        MarksImportRequest: {
+            version: number;
+            csv: string;
+            reason?: string;
+        };
+        MarksSaveRequest: {
+            version: number;
+            entries: components["schemas"]["MarkEntryRequest"][];
+            reason?: string;
+        };
+        MarksSheet: {
+            paper: components["schemas"]["ExamPaper"];
+            exam_status: components["schemas"]["ExamStatusEnum"];
+            components: components["schemas"]["ExamComponent"][];
+            rows: components["schemas"]["MarkRow"][];
+            can_enter: boolean;
+            can_moderate: boolean;
         };
         Me: {
             /** Format: uuid */
@@ -6615,6 +6836,31 @@ export interface components {
             /** @default  */
             roll_number: string;
         };
+        MyPaper: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly exam: string;
+            /** Format: uuid */
+            readonly offering: string;
+            readonly subject_name: string;
+            readonly unit_name: string;
+            /** Format: date */
+            readonly date: string | null;
+            /** Format: time */
+            readonly start_time: string | null;
+            readonly duration_minutes: number | null;
+            /** Format: uuid */
+            readonly room_ref: string | null;
+            readonly state: components["schemas"]["PaperStateEnum"];
+            readonly version: number;
+            /** Format: date-time */
+            readonly submitted_at: string | null;
+            /** Format: date-time */
+            readonly locked_at: string | null;
+            readonly exam_name: string;
+            readonly exam_status: string;
+        };
         Notification: {
             /** Format: uuid */
             id: string;
@@ -6627,6 +6873,8 @@ export interface components {
             /** Format: date-time */
             created_at: string;
         };
+        /** @enum {unknown} */
+        NullEnum: null;
         OfferResponseRequest: {
             accept: boolean;
         };
@@ -7562,6 +7810,12 @@ export interface components {
             credit_based: boolean;
             semester_based: boolean;
             section_enabled: boolean;
+        };
+        SheetUnlockRequest: {
+            reason: string;
+        };
+        SheetVersionRequest: {
+            version: number;
         };
         SignupAccepted: {
             detail: string;
@@ -11267,6 +11521,191 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExamPaper"];
+                };
+            };
+        };
+    };
+    examinations_papers_marks_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paper_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarksSheet"];
+                };
+            };
+        };
+    };
+    examinations_papers_marks_csv_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paper_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CSV */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    examinations_papers_marks_import_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paper_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarksImportRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarksSheet"];
+                };
+            };
+        };
+    };
+    examinations_papers_marks_lock_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paper_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SheetVersionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarksSheet"];
+                };
+            };
+        };
+    };
+    examinations_papers_marks_save_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paper_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarksSaveRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarksSheet"];
+                };
+            };
+        };
+    };
+    examinations_papers_marks_submit_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paper_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SheetVersionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarksSheet"];
+                };
+            };
+        };
+    };
+    examinations_papers_marks_unlock_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paper_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SheetUnlockRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarksSheet"];
+                };
+            };
+        };
+    };
+    examinations_papers_mine_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPaper"][];
                 };
             };
         };
