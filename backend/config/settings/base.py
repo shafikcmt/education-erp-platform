@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "apps.timetable",
     "apps.parent_portal",
     "apps.attendance",
+    "apps.examinations",
 ]
 
 MIDDLEWARE = [
