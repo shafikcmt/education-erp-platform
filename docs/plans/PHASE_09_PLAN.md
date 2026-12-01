@@ -378,7 +378,28 @@ Processing, rendering and publication notices run as tenant tasks (no platform s
 
 ## 18. Implementation notes (appended during implementation)
 
-_None yet._
+### 18.1 M1 — data model (2026-12-01, branch `feat/phase-09-m1`)
+
+- **New `examinations` app.** Eleven tenant tables as in §2, each with standard RLS (ENABLE + FORCE) and composite tenant/institution keys (`examinations.0002`). Isolation migrations refuse reversal.
+- **Integrity in the database:**
+  - A mark's paper must belong to the mark's exam.
+  - A mark's component is referenced together with its full marks, `(tenant, exam, component, full_marks)`. So the range check `0 ≤ marks ≤ full_marks` is always against the real component, and a component's full marks cannot change under existing marks.
+  - An exam leaves `draft` only with a pinned scheme version.
+  - A run can be published only when it is finished and not a draft, and an exam has at most one live publication.
+  - A result's run must belong to its exam.
+- **Triggers:**
+  - `examinations_version_guard` refuses any update or delete of a frozen scheme version.
+  - `examinations_result_guard` refuses any update of a result row.
+- **Deviation from §2:** per-paper full-marks overrides are expressed by subject-level components (`ExamComponent.subject`), not by a field on the paper. A component with a subject replaces the exam-wide component of the same code for that subject, so one rule serves every paper of the subject.
+- **Settings:** the seven settings of §11, read in one place (`examinations/config.py`).
+- **Permissions and role templates:**
+  - 11 codes (catalogue 116 → **127**); MFA on `scheme.manage`, `marks.moderate` and `result.publish`.
+  - Role templates as in §10. The teacher keeps `marks.enter` and gains `exam.view`; guardians gain `result.view_own`.
+- **Not in M1:** services and API (M3–M6), the calculator and v4 presets (M2).
+- **Verification (local, not GitHub CI):**
+  - backend **1166 passed, 9 skipped** (8 new model tests), coverage 93.54%;
+  - ruff, ruff format, mypy (462 files), import-linter 9/9 and `makemigrations --check` are clean;
+  - OpenAPI unchanged.
 
 ### Change notes
 - 2026-11-29 — Created (Proposed) after the owner approved Phase 8 (ADR-082).

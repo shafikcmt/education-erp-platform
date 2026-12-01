@@ -127,10 +127,17 @@ Object-level scopes (e.g. teacher → own sections; guardian → own children) a
 | `attendance_record` (built) | institution_id, register_id, student_id, date (copied; kept equal by a composite key), status (present/absent/late/excused/leave), late_minutes, remark — partition-ready (ADR-080) |
 | `attendance_staffrecord` (built) | institution_id, campus_id, staff_id, date (unique per staff), status, check_in, check_out, remark, marked_by |
 | `attendance_leaverequest` (built) | institution_id, student_id **or** staff_id, start/end date, half_day, reason, state (pending/approved/rejected/cancelled), requested_by, decided_by, decided_at, workflow_instance_id |
-| `examinations_gradingscheme` | tenant_id, institution_id, kind, bands JSONB (validated), pass_rules JSONB |
-| `examinations_exam` | academic_year_id, term_id, name, components JSONB, weightage, status |
-| `examinations_markentry` | exam_id, offering_id, student_id, component, marks NUMERIC, status (draft/submitted/locked), version |
-| `examinations_result` | exam_id, student_id, totals, gpa, grade, position, published_at — derived, reproducible |
+| `examinations_gradingscheme` (built, Phase 9 M1) | tenant_id, institution_id, code (unique), name, name_i18n, kind (gpa/percentage/division/pass_fail), current_version, archived_at |
+| `examinations_gradingschemeversion` (built) | institution_id, scheme_id, number (unique per scheme), definition JSONB (bands, pass rules, rounding, divisions; validated by the service), frozen_at — **a frozen version can be neither updated nor deleted (trigger)** |
+| `examinations_exam` (built) | institution_id, year_id, term_id, code (unique per year), name, kind (term/final/class_test/model_test/composite), scheme_version_id (required outside draft), start/end date, status (draft → scheduled → marks_open → marks_closed → processed → published) |
+| `examinations_examunit` (built) | exam_id, unit_id (units covered) |
+| `examinations_examcomponent` (built) | exam_id, subject_id (null = exam-wide; a subject row overrides the same code), code, name, full_marks > 0, pass_marks ≤ full_marks, weight > 0, order |
+| `examinations_paper` (built) | exam_id, offering_id (unique per exam), date, start_time, duration_minutes, room_ref, state (open/submitted/moderated/locked), version (optimistic), entered_by, submitted_at, locked_at, locked_by |
+| `examinations_mark` (built; the planned `markentry`) | exam_id, paper_id (same exam: composite key), student_id, component_id + full_marks (composite key to the component's full marks), marks NUMERIC(6,2) (present: 0–full marks; otherwise null), status (present/absent/exempt/malpractice), remark |
+| `examinations_compositepart` (built) | exam_id (composite), source_id, weight (0–100; the sum is checked by the service) |
+| `examinations_resultrun` (built) | exam_id, number, status (running/done/failed), draft, scheme_version_id, settings JSONB, input_hash (SHA-256), started_by, finished_at, published_at/by, unpublished_at, unpublish_reason — at most one live publication per exam; only finished, non-draft runs publish |
+| `examinations_result` (built) | exam_id, run_id (same exam: composite key), student_id, total, percentage, gpa, grade, passed, eligible, positions JSONB, subjects JSONB, messages JSONB — derived; **never updated (trigger)** |
+| `examinations_cumulative` (built) | student_id, year_id (null = overall), credits, points, cgpa, terms, computed_at — derived |
 
 ### 2.8 Fees & accounting (financial integrity critical)
 
@@ -245,3 +252,4 @@ Implemented in Phase 3 (migrations `tenancy.0001`–`0005`, `rbac.0005`–`0007`
 - 2026-11-28 — Phase 8 M1 (ADR-076): `attendance_register` (one daily register per unit and date, one period register per offering, date and sequence; optimistic version), `attendance_record` (unique per register and student; date and institution kept equal to the register's by the composite key `(tenant_id, institution_id, register_id, date)`), `attendance_staffrecord` (unique per staff and date) and `attendance_leaverequest` (one person, valid dates); standard tenant RLS with composite tenant/institution keys.
 - 2026-11-28 — Phase 8 M5 (ADR-078): `attendance_absencealert` (student, date unique; recipients count) and `attendance_studentflag` (student, year unique; percent, by rule, flagged on); standard tenant RLS with composite tenant/institution keys.
 - 2026-11-28 — Phase 8 M7: the `attendance_record` partition evaluation is referenced in the conventions table (ADR-080); no schema change.
+- 2026-12-01 — Phase 9 M1 (ADR-083): the examinations tables as built (schemes and frozen versions, exams, units, components, papers, marks tied to their component's full marks, composite parts, result runs, results, cumulative), with standard tenant RLS, composite tenant/institution keys and two immutability triggers.

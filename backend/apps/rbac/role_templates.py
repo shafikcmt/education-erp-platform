@@ -196,6 +196,18 @@ _OWNER_CODES = [
     "attendance.staff.view",
     "attendance.leave.request",
     "attendance.leave.review",
+    # Phase 9 M1: examinations (ADR-083 to ADR-085).
+    "examinations.scheme.manage",
+    "examinations.exam.manage",
+    "examinations.exam.view",
+    "examinations.marks.enter",
+    "examinations.marks.view",
+    "examinations.marks.moderate",
+    "examinations.result.process",
+    "examinations.result.view",
+    "examinations.result.publish",
+    "examinations.result.view_own",
+    "examinations.document.generate",
 ]
 # What a tenant owner keeps while the tenant is suspended (restricted mode, D2, plan §11.3):
 # review and decide support access, nothing else.
@@ -281,6 +293,18 @@ _INSTITUTION_ADMIN_CODES = [
     "attendance.staff.view",
     "attendance.leave.request",
     "attendance.leave.review",
+    # Phase 9 M1: examinations (ADR-083 to ADR-085).
+    "examinations.scheme.manage",
+    "examinations.exam.manage",
+    "examinations.exam.view",
+    "examinations.marks.enter",
+    "examinations.marks.view",
+    "examinations.marks.moderate",
+    "examinations.result.process",
+    "examinations.result.view",
+    "examinations.result.publish",
+    "examinations.result.view_own",
+    "examinations.document.generate",
 ]
 _CAMPUS_ADMIN_CODES = [
     TENANT_VIEW,
@@ -315,6 +339,17 @@ _CAMPUS_ADMIN_CODES = [
     "attendance.staff.view",
     "attendance.leave.request",
     "attendance.leave.review",
+    # Phase 9 M1: examinations in campus scope (not grading schemes).
+    "examinations.exam.manage",
+    "examinations.exam.view",
+    "examinations.marks.enter",
+    "examinations.marks.view",
+    "examinations.marks.moderate",
+    "examinations.result.process",
+    "examinations.result.view",
+    "examinations.result.publish",
+    "examinations.result.view_own",
+    "examinations.document.generate",
 ]
 TENANT_OWNER = "tenant_owner"
 
@@ -370,6 +405,11 @@ TEMPLATE_ROLES: list[dict[str, Any]] = [
             "attendance.record.manage",
             "attendance.report.view",
             "attendance.leave.review",
+            # Phase 9 M1: exams and results across their scope.
+            "examinations.exam.view",
+            "examinations.marks.view",
+            "examinations.result.view",
+            "examinations.document.generate",
         ],
     ),
     _template(
@@ -391,6 +431,7 @@ TEMPLATE_ROLES: list[dict[str, Any]] = [
             "staff.profile.view_own",
             "timetable.timetable.view",  # Phase 7 M7
             "attendance.leave.request",  # Phase 8 M1
+            "examinations.exam.view",  # Phase 9 M1: the exams of their papers
         ],
     ),
     _template(
@@ -409,6 +450,10 @@ TEMPLATE_ROLES: list[dict[str, Any]] = [
             # Phase 8 M1: leave of their units' students (refined to own units in M3).
             "attendance.leave.review",
             "attendance.leave.request",
+            # Phase 9 M1: their units' exams and results (scope: own units).
+            "examinations.exam.view",
+            "examinations.result.view",
+            "examinations.document.generate",
         ],
     ),
     _template(
@@ -418,8 +463,16 @@ TEMPLATE_ROLES: list[dict[str, Any]] = [
         "Exam setup, moderation and result publishing.",
         [
             TENANT_VIEW,
+            # Phase 9 M1 (ADR-083 to ADR-085): the whole examination cycle.
+            "examinations.scheme.manage",
             "examinations.exam.manage",
+            "examinations.exam.view",
+            "examinations.marks.view",
+            "examinations.marks.moderate",
+            "examinations.result.process",
+            "examinations.result.view",
             "examinations.result.publish",
+            "examinations.document.generate",
             # Phase 6 (ADR-067): admission test scores only (seat lists, no application files).
             "admissions.test.score",
         ],
@@ -551,6 +604,7 @@ TEMPLATE_ROLES: list[dict[str, Any]] = [
             "timetable.timetable.view",
             "parent_portal.portal.use",
             "attendance.leave.request",  # Phase 8 M1
+            "examinations.result.view_own",  # Phase 9 M1: children's published results
         ],
     ),
 ]

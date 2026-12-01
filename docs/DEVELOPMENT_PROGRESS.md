@@ -361,6 +361,13 @@ See `DECISION_LOG.md`.
 - **Next:** wait for the owner's decision on the Phase 9 plan (§16 Q1–Q9). No Phase 9 code before approval.
 - **Owner (2026-12-01):** "approval all ur recommended and continue develop same". The Phase 9 plan is **Approved** with all recommended answers (ADR-083 to ADR-088 Accepted). **Next:** M1 (data model).
 
+### 2026-12-01 — Session 31 (continued): Phase 9 M1
+
+- **M1 (`feat/phase-09-m1`):** the `examinations` data model (11 tables with RLS, composite keys and immutability triggers), 7 settings, 11 permission codes (127 in total) and the role templates (plan §18.1).
+- **Image fix on the plan PR:** Trivy reported CVE-2026-85091 (zlib1g, HIGH) in the backend image. It was published after the base image was pinned. Fixed with a fail-closed upgrade, as with linux-pam and zstd. The local build cannot reach the Debian mirrors, so CI verifies it.
+- **Verification (local, not GitHub CI):** backend **1166 passed, 9 skipped**, coverage 93.54%; ruff, format, mypy, import-linter and the migration check are clean.
+- **Next:** M2 (the grading calculator and the v4 preset schemes).
+
 ## Known gaps / open questions
 
 - **Phase 8 M3 (plan §18.3 A20):** leave requests have no attachments yet; a guardian-facing upload for leave evidence needs its own authorisation (revisit with the M8 frontend).

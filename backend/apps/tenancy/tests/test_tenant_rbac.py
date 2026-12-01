@@ -58,6 +58,8 @@ TEACHER_CODES = {
     "timetable.timetable.view",  # Phase 7 M7
     "attendance.record.mark",
     "attendance.leave.request",  # Phase 8 M1
+    "examinations.marks.enter",  # declared in Phase 9 M1
+    "examinations.exam.view",  # Phase 9 M1
 }
 
 
