@@ -372,7 +372,7 @@ See `DECISION_LOG.md`.
 
 - **Phase 8 M3 (plan §18.3 A20):** leave requests have no attachments yet; a guardian-facing upload for leave evidence needs its own authorisation (revisit with the M8 frontend).
 - **Phase 18 (ADR-075):** a database-level guard for timetable clashes between overlapping periods of different bell schedules (today service-checked only).
-- **Flaky E2E step (Phase 6 admissions journey):** under parallel load the score-entry step occasionally times out (passed on retry locally and in CI before). Cause not yet identified; investigate before relying on single-run CI.
+- **Flaky E2E step (Phase 6 admissions journey):** under parallel load the score-entry step occasionally times out (passed on retry locally and in CI before). Cause not yet identified; investigate before relying on single-run CI. **2026-12-01:** it failed on both attempts in CI on PR #98. Probable cause: the seat dialog closes only after every admissions query has refetched, so the score was typed while the modal's focus trap was still active (`fill` does not wait for the page to receive events, `click` does). The spec now waits for each dialog to close (6 places). Confirmation is pending CI on PR #98.
 
 - Price points, tier boundaries, trial length (ADR-024).
 - Payment gateways for SaaS billing and fee collection (ADR-017).

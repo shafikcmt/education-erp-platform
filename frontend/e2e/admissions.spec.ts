@@ -170,6 +170,7 @@ test.describe("academic structure and the public admission journey", () => {
     await dialog.getByLabel(label(m, "academics.years.start")).fill(iso(30));
     await dialog.getByLabel(label(m, "academics.years.end")).fill(iso(390));
     await dialog.getByRole("button", { name: label(m, "academics.save") }).click();
+    await expect(dialog).toBeHidden(); // the modal's focus trap would swallow the next input
     await expect(page.getByTestId("years")).toContainText("Session 1448");
     for (const [level, code, name, parent] of [
       ["Marhala", "m1", "Ibtidaiyyah", ""],
@@ -186,6 +187,7 @@ test.describe("academic structure and the public admission journey", () => {
       await dialog.getByLabel(label(m, "academics.code")).fill(code);
       await dialog.getByLabel(label(m, "academics.name")).fill(name);
       await dialog.getByRole("button", { name: label(m, "academics.save") }).click();
+      await expect(dialog).toBeHidden(); // the modal's focus trap would swallow the next input
       await expect(page.getByTestId("units")).toContainText(name);
     }
     await expect(page.getByTestId("units")).toContainText("Jamaat");
@@ -227,6 +229,7 @@ test.describe("academic structure and the public admission journey", () => {
     await dialog.getByLabel(label(m, "admissions.cycles.fields.form_key")).fill("admission");
     await dialog.getByLabel(label(m, "admissions.cycles.fields.workflow_key")).fill("screening");
     await dialog.getByRole("button", { name: label(m, "admissions.save") }).click();
+    await expect(dialog).toBeHidden(); // the modal's focus trap would swallow the next input
     const cycleRow = page.getByTestId("cycles").getByRole("listitem").first();
     await expect(cycleRow).toContainText("Admission 1448");
     await cycleRow.getByRole("button", { name: label(m, "admissions.cycles.addTarget") }).click();
@@ -236,6 +239,7 @@ test.describe("academic structure and the public admission journey", () => {
       .selectOption({ label: "First Jamaat (j1)" });
     await dialog.getByLabel(label(m, "admissions.cycles.capacity")).fill("1");
     await dialog.getByRole("button", { name: label(m, "admissions.save") }).click();
+    await expect(dialog).toBeHidden(); // the modal's focus trap would swallow the next input
     await expect(cycleRow).toContainText("First Jamaat");
     await cycleRow
       .getByRole("button", { name: label(m, "admissions.cycles.to.open"), exact: true })
@@ -311,11 +315,13 @@ test.describe("academic structure and the public admission journey", () => {
     await dialog.getByLabel(label(m, "admissions.tests.fields.capacity")).fill("20");
     await dialog.getByLabel(label(m, "admissions.tests.fields.max_score")).fill("100");
     await dialog.getByRole("button", { name: label(m, "admissions.save") }).click();
+    await expect(dialog).toBeHidden(); // the modal's focus trap would swallow the next input
     await page.getByRole("button", { name: label(m, "admissions.tests.seatList") }).click();
     await page.getByRole("button", { name: label(m, "admissions.tests.seat") }).click();
     dialog = page.getByRole("dialog");
     await dialog.getByLabel(label(m, "admissions.applications.one")).selectOption({ index: 1 });
     await dialog.getByRole("button", { name: label(m, "admissions.tests.seat") }).click();
+    await expect(dialog).toBeHidden(); // the modal's focus trap would swallow the next input
     const seats = page.getByTestId("seat-list");
     await expect(seats).toContainText("Abdullah Rahman");
     await seats.getByLabel(label(m, "admissions.tests.enterScore", { seat: "1" })).fill("72.5");
