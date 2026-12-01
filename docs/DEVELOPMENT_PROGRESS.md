@@ -407,7 +407,7 @@ See `DECISION_LOG.md`.
 
 - **M6 merged:** [PR #103](https://github.com/shafikcmt/education-erp-platform/pull/103) — CI 8/8 → squash `c112e4e` (tree identical to the head).
 - **M7 split into M7a and M7b** (plan §18.7). **M7a (`feat/phase-09-m7`):** the PDF renderer `apps/core/pdf.py` (WeasyPrint 70, bundled and checksummed Noto fonts for Latin, Bengali and Arabic, no network or file access, page and size limits), Pango in the image and CI, 8 script-verification tests. Sample PDFs were sent to the owner for review; **M7a is not merged until the owner reviews them (ADR-088 Q3).**
-- **Verification:** see the M7a PR (local results; GitHub CI separately).
+- **Verification (local, not GitHub CI):** backend **1225 passed, 9 skipped** (8 new PDF tests), coverage 93.78% (`core/pdf.py` 97%); ruff, format, mypy (483 files), import-linter 9/9 and the migration check are clean; `make schema` unchanged; frontend `tsc` clean. The local run has no HarfBuzz subsetter (one deprecation warning); the image and CI install it. The Docker image build (with its smoke render) runs only in GitHub CI, because the local sandbox cannot reach the Debian mirror.
 - **Next:** after the owner's review, M7b (document templates, storage with expiry, endpoints, retrofit of earlier PDFs).
 
 ## Known gaps / open questions
