@@ -1,0 +1,72 @@
+"""Shared examinations fixtures (Phase 9 M3-M4): a school institution on the v4 preset with the
+current year, class Six with sections A and B, Maths and Science in A, Maths in B, the fixture
+teacher teaching Maths in A, Ana in A, and the adopted GPA 5 scheme."""
+
+from __future__ import annotations
+
+import datetime as dt
+
+import pytest
+from django.core.cache import cache
+
+from apps.academics import services as academics
+from apps.core.tenancy import tenant_atomic
+from apps.examinations import services
+from apps.students import services as students
+from apps.tenancy.models import Institution, Membership
+from tests.helpers import make_user
+from tests.isolation.factories import grant_role
+
+TODAY = dt.date.today()
+
+
+@pytest.fixture
+def owner(org):
+    person = make_user("exam-owner@example.com", mfa=True)
+    grant_role(org.tenant, person.user, "tenant_owner")
+    return person
+
+
+@pytest.fixture
+def world(org, owner):
+    """North (school v4): the current year; class Six (main) with sections A and B; Maths and
+    Science in A, Maths in B; the fixture teacher teaches Maths in A; Ana in A."""
+    actor = owner.user
+    with tenant_atomic(org.tenant):
+        Institution.objects.filter(pk=org.north.pk).update(
+            preset_code="school.general.v4", preset_version="4"
+        )
+        cache.clear()
+        year = academics.create_year(
+            actor=actor, institution=org.north, code="Y", name="Y",
+            start_date=TODAY - dt.timedelta(days=100), end_date=TODAY + dt.timedelta(days=200),
+        )  # fmt: skip
+        six = academics.create_unit(
+            actor=actor, institution=org.north, level_key="class", code="6", name="Six",
+            campus=org.main,
+        )  # fmt: skip
+        a = academics.create_unit(
+            actor=actor, institution=org.north, level_key="section", code="6A", name="A",
+            parent=six, campus=org.main,
+        )  # fmt: skip
+        b = academics.create_unit(
+            actor=actor, institution=org.north, level_key="section", code="6B", name="B",
+            parent=six, campus=org.main,
+        )  # fmt: skip
+        maths = academics.create_subject(actor=actor, institution=org.north, code="M", name="Maths")
+        sci = academics.create_subject(actor=actor, institution=org.north, code="S", name="Sci")
+        a_maths = academics.create_offering(actor=actor, year=year, unit=a, subject=maths)
+        a_sci = academics.create_offering(actor=actor, year=year, unit=a, subject=sci)
+        b_maths = academics.create_offering(actor=actor, year=year, unit=b, subject=maths)
+        academics.assign_teacher(
+            actor=actor, offering=a_maths, membership=Membership.objects.get(user=org.teacher)
+        )
+        ana = students.create_student(
+            actor=actor, institution=org.north, values={"name": "Ana"}, number="N-1"
+        )
+        students.enroll(actor=actor, student=ana, year=year, unit=a)
+        [gpa5] = services.adopt_starting_schemes(actor=actor, institution=org.north)
+    return {
+        "year": year, "six": six, "a": a, "b": b, "maths": maths, "sci": sci,
+        "a_maths": a_maths, "a_sci": a_sci, "b_maths": b_maths, "ana": ana, "gpa5": gpa5,
+    }  # fmt: skip

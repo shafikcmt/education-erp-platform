@@ -16,6 +16,7 @@ from apps.examinations.models import (
     ExamStatus,
     GradingScheme,
     GradingSchemeVersion,
+    MarkStatus,
     Paper,
     SchemeKind,
 )
@@ -277,3 +278,67 @@ class PaperScheduleSerializer(serializers.Serializer[Any]):
         min_value=1, max_value=720, required=False, allow_null=True
     )
     room_ref = serializers.UUIDField(required=False, allow_null=True)
+
+
+# ------------------------------------------------------------------ marks entry (Phase 9 M4)
+class MarkCellSerializer(serializers.Serializer[Any]):
+    component = serializers.UUIDField()
+    marks = serializers.DecimalField(max_digits=6, decimal_places=2, allow_null=True)
+    status = serializers.ChoiceField(choices=MarkStatus.choices, allow_null=True)
+    remark = serializers.CharField(allow_blank=True)
+
+
+class MarkRowSerializer(serializers.Serializer[Any]):
+    student_id = serializers.UUIDField()
+    name = serializers.CharField()
+    number = serializers.CharField()
+    roll_number = serializers.CharField()
+    cells = MarkCellSerializer(many=True)
+
+
+class MarksSheetSerializer(serializers.Serializer[Any]):
+    paper = ExamPaperSerializer()
+    exam_status = serializers.ChoiceField(choices=ExamStatus.choices)
+    components = ExamComponentSerializer(many=True)
+    rows = MarkRowSerializer(many=True)
+    can_enter = serializers.BooleanField()
+    can_moderate = serializers.BooleanField()
+
+
+class MarkEntrySerializer(serializers.Serializer[Any]):
+    student = serializers.UUIDField()
+    component = serializers.UUIDField()
+    marks = serializers.DecimalField(
+        max_digits=6, decimal_places=2, min_value=Decimal(0), required=False, allow_null=True
+    )
+    status = serializers.ChoiceField(choices=MarkStatus.choices, default=MarkStatus.PRESENT)
+    remark = serializers.CharField(max_length=160, required=False, allow_blank=True)
+
+
+class MarksSaveSerializer(serializers.Serializer[Any]):
+    version = serializers.IntegerField(min_value=1)
+    entries = serializers.ListField(child=MarkEntrySerializer(), max_length=5000)
+    reason = serializers.CharField(max_length=300, required=False, allow_blank=True)
+
+
+class SheetVersionSerializer(serializers.Serializer[Any]):
+    version = serializers.IntegerField(min_value=1)
+
+
+class SheetUnlockSerializer(serializers.Serializer[Any]):
+    reason = serializers.CharField(max_length=300)
+
+
+class MarksImportSerializer(serializers.Serializer[Any]):
+    version = serializers.IntegerField(min_value=1)
+    csv = serializers.CharField(max_length=500_000)
+    reason = serializers.CharField(max_length=300, required=False, allow_blank=True)
+
+
+class MyPaperSerializer(ExamPaperSerializer):
+    exam_name = serializers.CharField(source="exam.name", read_only=True)
+    exam_status = serializers.CharField(source="exam.status", read_only=True)
+
+    class Meta(ExamPaperSerializer.Meta):
+        fields = [*ExamPaperSerializer.Meta.fields, "exam_name", "exam_status"]
+        read_only_fields = fields

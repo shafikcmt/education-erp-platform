@@ -255,6 +255,8 @@ class Paper(TenantScopedModel):
     submitted_at = models.DateTimeField(null=True, blank=True)
     locked_at = models.DateTimeField(null=True, blank=True)
     locked_by = _fk("tenancy.Membership", null=True)
+    # Phase 9 M4: the moderation workflow instance, when the institution names one (by id only).
+    workflow_instance_id = models.UUIDField(null=True, blank=True)
 
     class Meta(TenantScopedModel.Meta):
         db_table = "examinations_paper"

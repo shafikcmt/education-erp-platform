@@ -22,6 +22,7 @@ class ExaminationsConfig:
     absent_counts_as: str
     notify_email: bool
     document_retention_days: int
+    marks_workflow: str
 
 
 def config_for(institution_id: uuid.UUID, campus_id: uuid.UUID | None = None) -> ExaminationsConfig:
@@ -34,4 +35,5 @@ def config_for(institution_id: uuid.UUID, campus_id: uuid.UUID | None = None) ->
         absent_counts_as=values["examinations.absent_counts_as"],
         notify_email=bool(values["examinations.notify_email"]),
         document_retention_days=int(values["examinations.document_retention_days"]),
+        marks_workflow=str(values["examinations.marks_workflow"] or ""),
     )
