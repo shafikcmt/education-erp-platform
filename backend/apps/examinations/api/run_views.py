@@ -15,7 +15,7 @@ from rest_framework.exceptions import NotFound
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from apps.examinations import processing
+from apps.examinations import processing, publication
 from apps.examinations.api import serializers as s
 from apps.examinations.api.views import ExaminationsView
 from apps.examinations.models import Exam, Result, ResultRun
@@ -116,3 +116,76 @@ class RunCompareView(ExaminationsView):
         with service_errors():
             changes = processing.compare(run, other)
         return Response(s.RunChangeSerializer(changes, many=True).data)
+
+
+# ------------------------------------------------------------------ publication (M6)
+def _step_up(request: Request) -> None:
+    from apps.identity import errors
+    from apps.identity import session_state as state
+
+    if not state.mfa_verified(request._request):
+        raise errors.MfaRequired()
+    if not state.step_up_fresh(request._request):
+        raise errors.StepUpRequired()
+
+
+class RunPublishView(ExaminationsView):
+    permission_classes = [HasTenantAnyPermission(publication.PUBLISH)]
+
+    @extend_schema(
+        tags=TAGS,
+        summary="Publish a final run (MFA and step-up)",
+        request=None,
+        responses=s.ResultRunSerializer,
+    )
+    def post(self, request: Request, run_id: str) -> Response:
+        run = _run(request, run_id)
+        _step_up(request)
+        with service_errors():
+            run = publication.publish(actor=_actor(request), run=run, request=request._request)
+        return Response(s.ResultRunSerializer(run).data)
+
+
+class RunUnpublishView(ExaminationsView):
+    permission_classes = [HasTenantAnyPermission(publication.PUBLISH)]
+
+    @extend_schema(
+        tags=TAGS,
+        summary="Unpublish a run with a reason (MFA and step-up)",
+        request=s.RunUnpublishSerializer,
+        responses=s.ResultRunSerializer,
+    )
+    def post(self, request: Request, run_id: str) -> Response:
+        run = _run(request, run_id)
+        _step_up(request)
+        form = s.RunUnpublishSerializer(data=request.data)
+        form.is_valid(raise_exception=True)
+        with service_errors():
+            run = publication.unpublish(
+                actor=_actor(request),
+                run=run,
+                reason=form.validated_data["reason"],
+                request=request._request,
+            )
+        return Response(s.ResultRunSerializer(run).data)
+
+
+class PortalResultsView(ExaminationsView):
+    permission_classes = [HasTenantAnyPermission("examinations.result.view_own")]
+
+    @extend_schema(
+        tags=TAGS,
+        summary="A child's (or my own) published results and CGPA",
+        responses=s.PortalResultsSerializer,
+    )
+    def get(self, request: Request, student_id: str) -> Response:
+        import uuid
+
+        try:
+            sid = uuid.UUID(student_id)
+        except ValueError:
+            raise NotFound() from None
+        data = publication.published_results(_actor(request), sid)
+        if data is None:
+            raise NotFound()
+        return Response(s.PortalResultsSerializer(data).data)

@@ -2399,6 +2399,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/examinations/portal/students/{student_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A child's (or my own) published results and CGPA
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        get: operations["examinations_portal_students_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/examinations/runs/{run_id}/": {
         parameters: {
             query?: never;
@@ -2435,6 +2456,48 @@ export interface paths {
         get: operations["examinations_runs_compare_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/examinations/runs/{run_id}/publish/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish a final run (MFA and step-up)
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        post: operations["examinations_runs_publish_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/examinations/runs/{run_id}/unpublish/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unpublish a run with a reason (MFA and step-up)
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        post: operations["examinations_runs_unpublish_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7405,6 +7468,26 @@ export interface components {
             flagged: boolean;
             leave: components["schemas"]["Leave"][];
         };
+        PortalExamResult: {
+            /** Format: uuid */
+            exam: string;
+            exam_name: string;
+            exam_kind: components["schemas"]["ExamKindEnum"];
+            /** Format: date-time */
+            published_at: string;
+            /** Format: decimal */
+            total: string;
+            /** Format: decimal */
+            percentage: string;
+            /** Format: decimal */
+            gpa: string | null;
+            grade: string;
+            passed: boolean;
+            positions: {
+                [key: string]: number | null;
+            };
+            subjects: components["schemas"]["PortalSubjectResult"][];
+        };
         PortalInvite: {
             /** Format: uuid */
             readonly id: string;
@@ -7422,6 +7505,32 @@ export interface components {
          * @enum {string}
          */
         PortalInviteKindEnum: "guardian" | "student";
+        PortalResults: {
+            /** Format: uuid */
+            student: string;
+            results: components["schemas"]["PortalExamResult"][];
+            /** Format: decimal */
+            cgpa: string | null;
+            /** Format: decimal */
+            credits: string | null;
+        };
+        PortalSubjectResult: {
+            /** Format: uuid */
+            subject: string;
+            /** Format: decimal */
+            marks: string;
+            /** Format: decimal */
+            full_marks: string;
+            /** Format: decimal */
+            percentage: string;
+            letter: string;
+            /** Format: decimal */
+            point: string | null;
+            passed: boolean;
+            optional: boolean;
+            reasons: string[];
+            name: string;
+        };
         Preset: {
             code: string;
             institution_type: string;
@@ -7807,6 +7916,9 @@ export interface components {
             grade: string;
             passed: boolean;
             eligible: boolean;
+        };
+        RunUnpublishRequest: {
+            reason: string;
         };
         SaveRequest: {
             version: number;
@@ -11909,6 +12021,27 @@ export interface operations {
             };
         };
     };
+    examinations_portal_students_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalResults"];
+                };
+            };
+        };
+    };
     examinations_runs_retrieve: {
         parameters: {
             query?: never;
@@ -11949,6 +12082,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunChange"][];
+                };
+            };
+        };
+    };
+    examinations_runs_publish_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultRun"];
+                };
+            };
+        };
+    };
+    examinations_runs_unpublish_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunUnpublishRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultRun"];
                 };
             };
         };

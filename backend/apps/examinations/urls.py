@@ -70,4 +70,16 @@ urlpatterns = [
     path("examinations/exams/<str:exam_id>/runs/", r.ExamRunsView.as_view(), name="exam-runs"),
     path("examinations/runs/<str:run_id>/", r.RunView.as_view(), name="run"),
     path("examinations/runs/<str:run_id>/compare/", r.RunCompareView.as_view(), name="run-compare"),
+    # Phase 9 M6: publication and the portal
+    path("examinations/runs/<str:run_id>/publish/", r.RunPublishView.as_view(), name="run-publish"),
+    path(
+        "examinations/runs/<str:run_id>/unpublish/",
+        r.RunUnpublishView.as_view(),
+        name="run-unpublish",
+    ),
+    path(
+        "examinations/portal/students/<str:student_id>/",
+        r.PortalResultsView.as_view(),
+        name="portal-student",
+    ),
 ]

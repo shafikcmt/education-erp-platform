@@ -17,8 +17,9 @@ from apps.core.tenancy import tenant_atomic
 from apps.customization import rule_services
 from apps.examinations import marks, processing, services
 from apps.examinations.models import Cumulative, ExamStatus, Paper, Result, ResultRun
+from apps.examinations.tests.helpers import enter as _enter
+from apps.examinations.tests.helpers import make_exam as _exam
 from apps.module_registry import services as registry_services
-from apps.students import services as students
 from tests.helpers import Api, Person, make_user
 from tests.isolation.factories import grant_role, tenant_host
 
@@ -28,54 +29,6 @@ TODAY = dt.date.today()
 WRITTEN = [
     {"code": "written", "name": "Written", "full_marks": Decimal(100), "pass_marks": Decimal(33)}
 ]
-
-
-def _exam(org, owner, w, code: str, kind: str = "term"):
-    exam = services.create_exam(
-        actor=owner.user,
-        institution=org.north,
-        year=w["year"],
-        code=code,
-        name=code,
-        kind=kind,
-        start_date=TODAY + dt.timedelta(days=10),
-        units=[w["a"]],
-        scheme=w["gpa5"],
-    )
-    if kind == "composite":
-        return exam
-    services.set_components(actor=owner.user, exam=exam, components=WRITTEN)
-    services.add_papers(actor=owner.user, exam=exam, offerings=[w["a_maths"], w["a_sci"]])
-    services.transition(actor=owner.user, exam=exam, to=ExamStatus.SCHEDULED)
-    services.transition(actor=owner.user, exam=exam, to=ExamStatus.MARKS_OPEN)
-    return exam
-
-
-def _enter(org, owner, w, exam, scores: dict[str, dict[str, str]], *, lock: bool = True):
-    """``scores``: student name -> {"maths": marks, "sci": marks}. The owner (a moderator)
-    enters, submits and locks each paper."""
-    for subject, offering in (("maths", w["a_maths"]), ("sci", w["a_sci"])):
-        paper = Paper.objects.get(exam=exam, offering=offering)
-        [component] = marks.components_for(paper)
-        entries = [
-            {"student": w[name].pk, "component": component.pk, "marks": Decimal(values[subject])}
-            for name, values in scores.items()
-        ]
-        paper = marks.save(actor=owner.user, paper=paper, version=paper.version, entries=entries)
-        paper = marks.submit(actor=owner.user, paper=paper, version=paper.version)
-        if lock:
-            marks.lock(actor=owner.user, paper=paper, version=paper.version)
-
-
-@pytest.fixture
-def two(org, owner, world):
-    """Bo joins section A next to Ana."""
-    with tenant_atomic(org.tenant):
-        bo = students.create_student(
-            actor=owner.user, institution=org.north, values={"name": "Bo"}, number="N-2"
-        )
-        students.enroll(actor=owner.user, student=bo, year=world["year"], unit=world["a"])
-    return {**world, "bo": bo}
 
 
 def _result(run: ResultRun, student) -> Result:
