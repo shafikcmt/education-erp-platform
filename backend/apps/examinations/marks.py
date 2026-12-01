@@ -225,7 +225,12 @@ def save(
     moderating = not entering and can_moderate(actor, row)
     if not entering and not moderating:
         raise PermissionDenied("You can't enter marks on this sheet.")
-    if exam.status not in (ExamStatus.MARKS_OPEN, ExamStatus.MARKS_CLOSED):
+    # Moderators also correct marks after processing (an appeal: unlock, correct, lock,
+    # process run n+1, publish it); subject teachers only while marks entry is open.
+    open_states: tuple[str, ...] = (ExamStatus.MARKS_OPEN, ExamStatus.MARKS_CLOSED)
+    if moderating:
+        open_states = (*open_states, ExamStatus.PROCESSED, ExamStatus.PUBLISHED)
+    if exam.status not in open_states:
         raise ValidationError({"state": "Marks entry is not open for this exam."})
     after_submit = row.state != PaperState.OPEN
     text = _reason(reason, required=after_submit)

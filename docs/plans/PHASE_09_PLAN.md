@@ -498,6 +498,28 @@ Processing, rendering and publication notices run as tenant tasks (no platform s
 - **Not in M4:** double-blind entry (ADR-088 Q5).
 - **Verification (local, not GitHub CI):** backend **1208 passed, 9 skipped**, coverage 93.66%; lint, types, import contracts, migration check and OpenAPI are clean.
 
+### 18.5 M5 — result processing, merit, CGPA, eligibility (2026-12-01, branch `feat/phase-09-m5`)
+
+- **`examinations/processing.py`:**
+  - **Runs:** `process` builds the calculator inputs from each paper's applicable components and the roster's marks. A missing mark in a draft run counts as absent. Credits come from the offering, or its subject.
+    - A run is numbered per exam. It pins the scheme version, keeps a snapshot of the settings it used, and stores the SHA-256 input hash. It writes one result per student in the same transaction.
+    - A run is a **draft** while any paper is unlocked.
+    - A final run moves `marks_closed → processed`.
+  - **Composite exams** combine their sources' latest final runs by weight. A source without a final run makes the run a draft, and a missing student counts as 0 there. A composite moves `scheduled → processed`.
+  - **Stale runs:** `is_stale` is true when a paper was (re-)locked after the run, or is unlocked now. For a composite, it is true when a source has a newer final run. Publication (M6) will refuse stale runs.
+  - **Comparing runs:** `compare` lists the students whose total, GPA, grade, pass or eligibility changed between two runs of the same exam.
+  - **Merit positions** per section (the paper's unit), class (its parent) and institution, following the settings.
+  - **Eligibility:** published `examinations.eligibility` rules (ADR-087).
+    - A rule that is not true makes a student ineligible.
+    - A rule error blocks nobody and adds `eligibility_rule_error` to the row.
+    - Variables: `result.*`, plus `attendance.*` through the new `EXAMINATIONS_ELIGIBILITY_CONTEXT` hook (`attendance.stats.exam_context`, from the year's start to the exam). Examinations never imports attendance.
+  - **CGPA:** `recompute_cumulative` computes CGPA per year and overall from published term and final results. The credits are stored on each result's subject row at processing time, so CGPA is reproducible from the runs. It is called on publication in M6.
+  - **Promotion variables:** `promotion_context` (hook `STUDENTS_PROMOTION_CONTEXT`) gives `exam.gpa`, `exam.percentage`, `exam.failed_subjects` and `exam.passed` from the year's latest published final. The `academics.promotion` namespace now lists `exam.*`.
+- **Appeals:** moderators may now correct marks while an exam is `processed` or `published` (unlock → correct → lock → run n+1 → publish, plan §7). Subject teachers still enter only while marks are open.
+- **API** (3 routes): runs of an exam (list, process); a run with its results (best first); compare two runs. `result.view`, `process` or `publish` reads; `process` runs and compares. One new audit event, `examinations.run.processed`.
+- **Known gap:** the optional (fourth) subject. The calculator supports it, but the data model has no per-student choice of an optional subject yet, so runs never mark a subject optional. Recorded in `DEVELOPMENT_PROGRESS.md`.
+- **Verification (local, not GitHub CI):** backend **1214 passed, 9 skipped**, coverage 93.73%; lint, types, import contracts, migration check and OpenAPI are clean.
+
 ### Change notes
 - 2026-11-29 — Created (Proposed) after the owner approved Phase 8 (ADR-082).
 - 2026-12-01 — Approved by the owner with all recommended answers (ADR-083 to ADR-088 Accepted).

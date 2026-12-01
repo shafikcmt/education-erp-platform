@@ -81,3 +81,8 @@ def promotion_context(student: Any) -> dict[str, Any]:
     if year is None:
         return EMPTY.context()
     return figures([student.pk], year.start_date, year.end_date).get(student.pk, EMPTY).context()
+
+
+def exam_context(student_ids: Any, start: dt.date, end: dt.date) -> dict[Any, dict[str, Any]]:
+    """``EXAMINATIONS_ELIGIBILITY_CONTEXT`` hook (Phase 9 M5): attendance over a date range."""
+    return {sid: f.context() for sid, f in figures(student_ids, start, end).items()}

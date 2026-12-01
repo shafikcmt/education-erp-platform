@@ -3166,6 +3166,55 @@ paths:
               schema:
                 $ref: '#/components/schemas/ExamDetail'
           description: ''
+  /api/v1/examinations/exams/{exam_id}/runs/:
+    get:
+      operationId: examinations_exams_runs_list
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Result runs of an exam
+      parameters:
+      - in: path
+        name: exam_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ResultRun'
+          description: ''
+    post:
+      operationId: examinations_exams_runs_create
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Process the exam's results (a new run)
+      parameters:
+      - in: path
+        name: exam_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultRun'
+          description: ''
   /api/v1/examinations/exams/{exam_id}/transition/:
     post:
       operationId: examinations_exams_transition_create
@@ -3438,6 +3487,61 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/MyPaper'
+          description: ''
+  /api/v1/examinations/runs/{run_id}/:
+    get:
+      operationId: examinations_runs_retrieve
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: A run with its results (best first)
+      parameters:
+      - in: path
+        name: run_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultRunDetail'
+          description: ''
+  /api/v1/examinations/runs/{run_id}/compare/:
+    get:
+      operationId: examinations_runs_compare_list
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: What changed between two runs of the same exam
+      parameters:
+      - in: path
+        name: run_id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: with
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RunChange'
           description: ''
   /api/v1/examinations/schemes/:
     get:
@@ -9704,6 +9808,75 @@ components:
       - id
       - source
       - weight
+    ExamResult:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        student:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        number:
+          type: string
+          readOnly: true
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          readOnly: true
+        percentage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          readOnly: true
+        gpa:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+        grade:
+          type: string
+          readOnly: true
+        passed:
+          type: boolean
+          readOnly: true
+        eligible:
+          type: boolean
+          readOnly: true
+        positions:
+          type: object
+          additionalProperties:
+            type: integer
+            nullable: true
+          readOnly: true
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResultSubject'
+          readOnly: true
+        messages:
+          readOnly: true
+      required:
+      - eligible
+      - gpa
+      - grade
+      - id
+      - messages
+      - name
+      - number
+      - passed
+      - percentage
+      - positions
+      - student
+      - subjects
+      - total
     ExamStatusEnum:
       enum:
       - draft
@@ -13193,6 +13366,147 @@ components:
       required:
       - accept
       - token
+    ResultRun:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        exam:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: integer
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ResultRunStatusEnum'
+          readOnly: true
+        draft:
+          type: boolean
+          readOnly: true
+        scheme_version:
+          type: string
+          format: uuid
+          readOnly: true
+        settings:
+          readOnly: true
+        input_hash:
+          type: string
+          readOnly: true
+        started_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        finished_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        unpublished_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        stale:
+          type: boolean
+          readOnly: true
+        students:
+          type: integer
+          readOnly: true
+      required:
+      - created_at
+      - draft
+      - exam
+      - finished_at
+      - id
+      - input_hash
+      - number
+      - published_at
+      - scheme_version
+      - settings
+      - stale
+      - started_by
+      - status
+      - students
+      - unpublished_at
+    ResultRunDetail:
+      type: object
+      properties:
+        run:
+          $ref: '#/components/schemas/ResultRun'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamResult'
+      required:
+      - results
+      - run
+    ResultRunStatusEnum:
+      enum:
+      - running
+      - done
+      - failed
+      type: string
+      description: |-
+        * `running` - Running
+        * `done` - Done
+        * `failed` - Failed
+    ResultSubject:
+      type: object
+      properties:
+        subject:
+          type: string
+          format: uuid
+        marks:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        full_marks:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        percentage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        letter:
+          type: string
+        point:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+          nullable: true
+        passed:
+          type: boolean
+        optional:
+          type: boolean
+        reasons:
+          type: array
+          items:
+            type: string
+      required:
+      - full_marks
+      - letter
+      - marks
+      - optional
+      - passed
+      - percentage
+      - point
+      - reasons
+      - subject
     RevealedIp:
       type: object
       properties:
@@ -13448,6 +13762,48 @@ components:
         results: {}
       required:
       - results
+    RunChange:
+      type: object
+      properties:
+        student:
+          type: string
+          format: uuid
+        before:
+          allOf:
+          - $ref: '#/components/schemas/RunChangeValues'
+          nullable: true
+        after:
+          allOf:
+          - $ref: '#/components/schemas/RunChangeValues'
+          nullable: true
+      required:
+      - after
+      - before
+      - student
+    RunChangeValues:
+      type: object
+      properties:
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        gpa:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+          nullable: true
+        grade:
+          type: string
+        passed:
+          type: boolean
+        eligible:
+          type: boolean
+      required:
+      - eligible
+      - gpa
+      - grade
+      - passed
+      - total
     SaveRequest:
       type: object
       properties:

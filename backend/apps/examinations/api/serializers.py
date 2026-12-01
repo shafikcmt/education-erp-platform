@@ -18,6 +18,8 @@ from apps.examinations.models import (
     GradingSchemeVersion,
     MarkStatus,
     Paper,
+    Result,
+    ResultRun,
     SchemeKind,
 )
 
@@ -342,3 +344,95 @@ class MyPaperSerializer(ExamPaperSerializer):
     class Meta(ExamPaperSerializer.Meta):
         fields = [*ExamPaperSerializer.Meta.fields, "exam_name", "exam_status"]
         read_only_fields = fields
+
+
+# ------------------------------------------------------------------ result runs (Phase 9 M5)
+class ResultRunSerializer(serializers.ModelSerializer[ResultRun]):
+    stale = serializers.SerializerMethodField()
+    students = serializers.IntegerField(source="results.count", read_only=True)
+
+    class Meta:
+        model = ResultRun
+        fields = [
+            "id",
+            "exam",
+            "number",
+            "status",
+            "draft",
+            "scheme_version",
+            "settings",
+            "input_hash",
+            "started_by",
+            "finished_at",
+            "published_at",
+            "unpublished_at",
+            "created_at",
+            "stale",
+            "students",
+        ]
+        read_only_fields = fields
+
+    def get_stale(self, obj: ResultRun) -> bool:
+        from apps.examinations.processing import is_stale
+
+        return is_stale(obj)
+
+
+class ResultSubjectSerializer(serializers.Serializer[Any]):
+    subject = serializers.UUIDField()
+    marks = serializers.DecimalField(max_digits=8, decimal_places=2)
+    full_marks = serializers.DecimalField(max_digits=8, decimal_places=2)
+    percentage = serializers.DecimalField(max_digits=6, decimal_places=2)
+    letter = serializers.CharField(allow_blank=True)
+    point = serializers.DecimalField(max_digits=4, decimal_places=2, allow_null=True)
+    passed = serializers.BooleanField()
+    optional = serializers.BooleanField()
+    reasons = serializers.ListField(child=serializers.CharField())
+
+
+class ExamResultSerializer(serializers.ModelSerializer[Result]):
+    name = serializers.CharField(source="student.name", read_only=True)
+    number = serializers.CharField(source="student.number", read_only=True)
+    subjects = ResultSubjectSerializer(many=True, read_only=True)
+    positions = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Result
+        fields = [
+            "id",
+            "student",
+            "name",
+            "number",
+            "total",
+            "percentage",
+            "gpa",
+            "grade",
+            "passed",
+            "eligible",
+            "positions",
+            "subjects",
+            "messages",
+        ]
+        read_only_fields = fields
+
+    def get_positions(self, obj: Result) -> dict[str, int | None]:
+        return {k: v for k, v in obj.positions.items() if not k.startswith("_")}
+
+
+class ResultRunDetailSerializer(serializers.Serializer[Any]):
+    run = ResultRunSerializer()
+    results = ExamResultSerializer(many=True)
+
+
+class RunChangeValuesSerializer(serializers.Serializer[Any]):
+    total = serializers.DecimalField(max_digits=8, decimal_places=2)
+    gpa = serializers.DecimalField(max_digits=4, decimal_places=2, allow_null=True)
+    grade = serializers.CharField(allow_blank=True)
+    passed = serializers.BooleanField()
+    eligible = serializers.BooleanField()
+
+
+class RunChangeSerializer(serializers.Serializer[Any]):
+    student = serializers.UUIDField()
+    before = RunChangeValuesSerializer(allow_null=True)
+    after = RunChangeValuesSerializer(allow_null=True)

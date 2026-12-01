@@ -3,6 +3,7 @@
 from django.urls import path
 
 from apps.examinations.api import marks_views as m
+from apps.examinations.api import run_views as r
 from apps.examinations.api import views as v
 
 app_name = "examinations"
@@ -65,4 +66,8 @@ urlpatterns = [
         m.MarksImportView.as_view(),
         name="marks-import",
     ),
+    # Phase 9 M5: result runs
+    path("examinations/exams/<str:exam_id>/runs/", r.ExamRunsView.as_view(), name="exam-runs"),
+    path("examinations/runs/<str:run_id>/", r.RunView.as_view(), name="run"),
+    path("examinations/runs/<str:run_id>/compare/", r.RunCompareView.as_view(), name="run-compare"),
 ]

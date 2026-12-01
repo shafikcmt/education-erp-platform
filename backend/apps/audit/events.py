@@ -171,6 +171,7 @@ EVENTS: dict[str, frozenset[str]] = {
     "examinations.marks.submitted": frozenset({"workflow"}),
     "examinations.marks.locked": frozenset(),
     "examinations.marks.unlocked": frozenset({"reason_given"}),
+    "examinations.run.processed": frozenset({"run", "draft", "students"}),
     # staff (Phase 7 M3); names, phones and emails are never logged
     "staff.department.created": frozenset({"ref"}),
     "staff.department.updated": frozenset({"fields"}),
