@@ -401,6 +401,47 @@ Processing, rendering and publication notices run as tenant tasks (no platform s
   - ruff, ruff format, mypy (462 files), import-linter 9/9 and `makemigrations --check` are clean;
   - OpenAPI unchanged.
 
+### 18.2 M2 — grading calculator and v4 preset schemes (2026-12-01, branch `feat/phase-09-m2`)
+
+- **`examinations/calculator.py`** is a pure module: it takes only arguments, with no database, clock or settings access, and uses Decimal throughout.
+  - **Validation:** `parse_scheme(kind, definition)` checks the definition and reports every problem at once. Bands must cover 0–100 without duplicates, grade points never rise as the percentage falls, and the kind-specific fields are checked.
+  - **Subjects:** `subject_result` computes `sum(marks × weight) / sum(full × weight)`. Exempt components are left out. Absent components count as zero, or fail the subject (setting). Malpractice, component pass marks and the subject pass percentage also fail it.
+  - **Students:** `student_result` gives:
+    - GPA: credit-weighted when every counted subject has credits; the optional-subject bonus above a threshold; capped at the scale maximum; zero on failure when the scheme says so;
+    - percentage with optional bands;
+    - divisions;
+    - pass/fail.
+  - **Composite exams:** `combine` merges the weighted subject percentages; the weights must sum to 100.
+  - **Merit:** `positions` ranks `standard` or `dense`, per scope group. Students who passed come first; failed students get no position unless the setting allows one.
+  - **Hash:** `input_hash` is the SHA-256 of canonical inputs. Students, subjects and components are sorted first, and 72.5 and 72.50 hash the same.
+- **Presets v4** are the new default per type: v3 plus the setting `examinations.starting_schemes` (declared with a JSON schema; maximum 10 schemes):
+
+  | Preset | Starting schemes |
+  |---|---|
+  | school, college | GPA 5 |
+  | madrasa | GPA 5, plus a division scheme labelled as a placeholder (ADR-088 Q2) |
+  | university | credit GPA 4 |
+  | coaching | percentage |
+  | training | pass/fail |
+
+  - Every name carries "draft" or "placeholder". Every definition parses, and a test checks it.
+  - The catalogue now has **24 presets**; the v3 presets are no longer the default.
+  - Creating the institution copies from these definitions is M3.
+- **Tests:** 27 calculator tests with hand-computed expected results. They cover:
+  - every preset scheme;
+  - boundaries (32.99/33, 59.99/60, 74.99/75);
+  - component pass marks; absent, exempt and malpractice;
+  - the optional bonus and the cap;
+  - the credit-weighted GPA;
+  - divisions; pass/fail;
+  - composite weights;
+  - merit (standard, dense, failed students);
+  - 20 deterministic shuffles proving that the input order changes neither the results nor the hash;
+  - hash sensitivity;
+  - 11 invalid definitions.
+  - Line coverage of the calculator is 92%.
+- **Verification (local, not GitHub CI):** backend **1193 passed, 9 skipped**, coverage 93.51%; ruff, format, mypy, import-linter and the migration check are clean.
+
 ### Change notes
 - 2026-11-29 — Created (Proposed) after the owner approved Phase 8 (ADR-082).
 - 2026-12-01 — Approved by the owner with all recommended answers (ADR-083 to ADR-088 Accepted).

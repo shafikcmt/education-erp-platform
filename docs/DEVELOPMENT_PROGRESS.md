@@ -368,6 +368,12 @@ See `DECISION_LOG.md`.
 - **Verification (local, not GitHub CI):** backend **1166 passed, 9 skipped**, coverage 93.54%; ruff, format, mypy, import-linter and the migration check are clean.
 - **Next:** M2 (the grading calculator and the v4 preset schemes).
 
+### 2026-12-01 — Session 31 (continued): Phase 9 M2
+
+- **M2 (`feat/phase-09-m2`):** the pure grading calculator, the v4 presets with draft starting schemes, and 27 calculator tests (plan §18.2).
+- **Verification (local, not GitHub CI):** backend **1193 passed, 9 skipped** (27 new), coverage 93.51%; ruff, format, mypy (464 files), import-linter 9/9 and the migration check are clean.
+- **Next:** M3 (exam setup services and API, including the institution copies of the starting schemes).
+
 ## Known gaps / open questions
 
 - **Phase 8 M3 (plan §18.3 A20):** leave requests have no attachments yet; a guardian-facing upload for leave evidence needs its own authorisation (revisit with the M8 frontend).
