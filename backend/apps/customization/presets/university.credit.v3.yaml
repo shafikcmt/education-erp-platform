@@ -3,7 +3,7 @@
 code: university.credit.v3
 institution_type: university
 version: 3
-default_for_type: true
+default_for_type: false
 name: {en: University (credit-based), bn: বিশ্ববিদ্যালয় (ক্রেডিটভিত্তিক)}
 suggested_modules: [academics, admissions, students, staff, attendance, examinations, fees, accounting, hostel, ext_course_registration]
 settings:

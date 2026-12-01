@@ -1,0 +1,28 @@
+# Draft v4 (Phase 9, ADR-083, ADR-088 Q1-Q2): v3 plus the starting grading schemes. The
+# scheme contents are drafts to check with real institutions and boards, not official
+# rules; adopting institutions get editable copies (ADR-058, ADR-060 Q4).
+code: university.credit.v4
+institution_type: university
+version: 4
+default_for_type: true
+name: {en: University (credit-based), bn: বিশ্ববিদ্যালয় (ক্রেডিটভিত্তিক)}
+suggested_modules: [academics, admissions, students, staff, attendance, examinations, fees, accounting, hostel, ext_course_registration]
+settings:
+  customization.structure_levels:
+    - {key: faculty}
+    - {key: department}
+    - {key: program}
+  customization.capabilities:
+    academics.credit_based: true
+    academics.section_enabled: false
+    academics.semester_based: true
+    hostel.residential_default: false
+  customization.terminology:
+    en: {unit.faculty: Faculty, unit.department: Department, unit.program: Program, unit.class: Program, unit.term: Semester, unit.subject: Course, unit.teacher: Faculty member, unit.student: Student, unit.head: Vice-Chancellor}
+    bn: {unit.faculty: অনুষদ, unit.department: বিভাগ, unit.program: প্রোগ্রাম, unit.class: প্রোগ্রাম, unit.term: সেমিস্টার, unit.subject: কোর্স, unit.teacher: শিক্ষক, unit.student: শিক্ষার্থী, unit.head: উপাচার্য}
+  customization.role_labels:
+    en: {institution_admin: Registrar, exam_controller: Controller of Examinations, academic_coordinator: Head of Department, hostel_warden: Provost}
+    bn: {institution_admin: রেজিস্ট্রার, exam_controller: পরীক্ষা নিয়ন্ত্রক, academic_coordinator: বিভাগীয় প্রধান, hostel_warden: প্রভোস্ট}
+  attendance.mode: period
+  examinations.starting_schemes:
+    - {"code": "cgpa4", "kind": "gpa", "name": {"en": "Credit GPA 4 (draft)", "bn": "ক্রেডিট জিপিএ ৪ (খসড়া)"}, "definition": {"scale_max": "4.00", "bands": [{"min": "80", "letter": "A+", "point": "4.00", "fail": false}, {"min": "75", "letter": "A", "point": "3.75", "fail": false}, {"min": "70", "letter": "A-", "point": "3.50", "fail": false}, {"min": "65", "letter": "B+", "point": "3.25", "fail": false}, {"min": "60", "letter": "B", "point": "3.00", "fail": false}, {"min": "55", "letter": "B-", "point": "2.75", "fail": false}, {"min": "50", "letter": "C+", "point": "2.50", "fail": false}, {"min": "45", "letter": "C", "point": "2.25", "fail": false}, {"min": "40", "letter": "D", "point": "2.00", "fail": false}, {"min": "0", "letter": "F", "point": "0.00", "fail": true}], "rounding": {"percentage": 2, "gpa": 2, "mode": "half_up"}, "pass": {"component_pass_marks": true, "any_subject_fail_fails": false, "gpa_zero_on_fail": false}}}

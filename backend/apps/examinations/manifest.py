@@ -110,3 +110,27 @@ SETTINGS = {
         "scopes": ["tenant", "institution"],
     },
 }
+
+# Phase 9 M2 (ADR-083, ADR-088 Q1-Q2): the starting grading schemes an institution gets as
+# editable copies. Presets v4 set them per institution type (drafts to check with real
+# institutions); the definitions are validated by ``examinations.calculator.parse_scheme``.
+SETTINGS["examinations.starting_schemes"] = {
+    "description": "Grading schemes created as editable copies when an institution adopts them",
+    "schema": {
+        "type": "array",
+        "maxItems": 10,
+        "items": {
+            "type": "object",
+            "required": ["code", "kind", "name", "definition"],
+            "additionalProperties": False,
+            "properties": {
+                "code": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,31}$"},
+                "kind": {"type": "string", "enum": ["gpa", "percentage", "division", "pass_fail"]},
+                "name": {"type": "object", "additionalProperties": {"type": "string"}},
+                "definition": {"type": "object"},
+            },
+        },
+    },
+    "default": [],
+    "scopes": ["tenant", "institution"],
+}

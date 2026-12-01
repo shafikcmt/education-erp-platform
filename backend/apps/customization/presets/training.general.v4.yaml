@@ -1,0 +1,27 @@
+# Draft v4 (Phase 9, ADR-083, ADR-088 Q1-Q2): v3 plus the starting grading schemes. The
+# scheme contents are drafts to check with real institutions and boards, not official
+# rules; adopting institutions get editable copies (ADR-058, ADR-060 Q4).
+code: training.general.v4
+institution_type: training_institute
+version: 4
+default_for_type: true
+name: {en: Training institute (general), bn: প্রশিক্ষণ প্রতিষ্ঠান (সাধারণ)}
+suggested_modules: [academics, students, attendance, fees, lms, ext_certification]
+settings:
+  customization.structure_levels:
+    - {key: program}
+    - {key: batch}
+  customization.capabilities:
+    academics.credit_based: false
+    academics.section_enabled: false
+    academics.semester_based: false
+    hostel.residential_default: false
+  customization.terminology:
+    en: {unit.program: Course, unit.batch: Cohort, unit.class: Cohort, unit.subject: Module, unit.teacher: Trainer, unit.student: Trainee, unit.head: Director}
+    bn: {unit.program: কোর্স, unit.batch: ব্যাচ, unit.class: ব্যাচ, unit.subject: মডিউল, unit.teacher: প্রশিক্ষক, unit.student: প্রশিক্ষণার্থী, unit.head: পরিচালক}
+  customization.role_labels:
+    en: {institution_admin: Director}
+    bn: {institution_admin: পরিচালক}
+  attendance.mode: period
+  examinations.starting_schemes:
+    - {"code": "passfail", "kind": "pass_fail", "name": {"en": "Pass or fail (draft)", "bn": "পাস বা ফেল (খসড়া)"}, "definition": {"pass_percent": "50", "bands": [], "rounding": {"percentage": 2, "gpa": 2, "mode": "half_up"}, "pass": {"component_pass_marks": true, "any_subject_fail_fails": true}}}

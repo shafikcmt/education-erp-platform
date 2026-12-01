@@ -3,7 +3,7 @@
 code: school.general.v3
 institution_type: school
 version: 3
-default_for_type: true
+default_for_type: false
 name: {en: School (general), bn: স্কুল (সাধারণ)}
 suggested_modules: [academics, students, staff, attendance, examinations, fees, parent_portal]
 settings:
