@@ -79,6 +79,8 @@ jobs:
       - name: Migrations are in sync with models
         working-directory: backend
         run: uv run python manage.py makemigrations --check --dry-run --settings=config.settings.test
+      - name: PDF libraries and checking tools (ADR-086)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 poppler-utils
       - name: pytest with coverage gate
         working-directory: backend
         run: uv run pytest --cov --cov-report=term --cov-report=xml --cov-fail-under=85

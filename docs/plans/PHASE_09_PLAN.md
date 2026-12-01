@@ -535,6 +535,30 @@ Processing, rendering and publication notices run as tenant tasks (no platform s
 - **Test helpers:** the shared exam helpers moved to `examinations/tests/helpers.py` and the `two` fixture to `conftest.py`.
 - **Verification (local, not GitHub CI):** backend **1217 passed, 9 skipped**, coverage 93.77%; lint, types, import contracts, migration check and OpenAPI are clean.
 
+### 18.7 M7a — PDF renderer, bundled fonts and script checks (2026-12-01, branch `feat/phase-09-m7`)
+
+- **Deviation from §14: M7 is split into M7a and M7b.**
+  - **M7a (this branch):** the rendering engine, fonts, system libraries, CI and the verification tests, plus sample PDFs for the owner's review (ADR-088 Q3). It must not be merged before the owner has reviewed the samples.
+  - **M7b (next):** the document templates (report card, transcript, admit card, tabulation sheet, seat plan; en and bn defaults), tenant-prefixed storage with expiry and the P30 cleanup, the endpoints, and the retrofit of the earlier printable documents (ID card, transfer certificate, monthly register).
+  - Reason: the renderer, its dependency and the fonts are a separate review question (dependency, licence, script quality) from the document content.
+- **New dependency `weasyprint>=70,<71`** (ADR-086). It pulls in `pydyf`, `tinycss2`, `cssselect2`, `fonttools` and `zopfli` (pure Python or wheels). It needs the system libraries Pango and HarfBuzz for text shaping. The backend image installs `libpango-1.0-0`, `libpangoft2-1.0-0` and `libharfbuzz-subset0`, and the runtime stage runs a smoke render at build time. CI installs Pango and `poppler-utils`.
+- **Fonts** (`apps/core/fonts`, about 344 KB): Noto Sans (Latin), Noto Sans Bengali and Noto Naskh Arabic, regular and bold, WOFF from @fontsource 5.3.0. Licence: SIL OFL 1.1 (`OFL-LICENSE.txt` shipped). They are pinned by `SHA256SUMS` and verified once per process; a mismatch stops the rendering.
+- **`apps/core/pdf.py`:**
+  - One font family per script, used as a stack. One shared family name merged the files into one embedded font with colliding glyph ids.
+  - A URL fetcher serves only the bundled fonts. Any other URL (network, `file:`, `data:`) stops the rendering (fail closed).
+  - Limits: `MAX_HTML` 2,000,000 characters and `MAX_PAGES` 200.
+- **Tests (`core/tests/test_pdf.py`, 8):**
+  - fonts are checksummed and embedded per script, with no system-font fallback;
+  - Latin text round-trips exactly; Bengali text keeps every character;
+  - a Bengali conjunct is shaped (narrower than its parts kept apart by a ZWNJ, measured on a raster);
+  - an Arabic paragraph is laid out right to left;
+  - external, file, stylesheet and background URLs are refused;
+  - the page and size limits hold.
+  - The tests fail (they do not skip) when the poppler tools are missing.
+- **Known limitation (text extraction, not rendering):** the rendering is correct (checked visually). Copying text out of the PDF can reorder a Bengali conjunct's characters (for example ন্ত্র comes out in another order), and some Arabic glyphs map to the wrong characters (for example بسم can come out as جسم). The probable cause is the font-subsetting path: the local check ran without the HarfBuzz subsetter (WeasyPrint fell back to fontTools), while the image installs `libharfbuzz-subset0`. Bengali keeps every character (tested); Arabic copy-paste is imperfect locally. Arabic is not a launch language; re-check extraction on the image when Arabic documents are planned.
+- **Local Docker build not run:** the local sandbox cannot reach the Debian mirror. GitHub CI builds the image, including the smoke render.
+
 ### Change notes
 - 2026-11-29 — Created (Proposed) after the owner approved Phase 8 (ADR-082).
 - 2026-12-01 — Approved by the owner with all recommended answers (ADR-083 to ADR-088 Accepted).
+- 2026-12-01 — §18.7 added (M7 split into M7a and M7b; M7a notes).

@@ -41,6 +41,7 @@
 | Storage | `django-storages[s3]` + `boto3` | Any S3-compatible endpoint |
 | Logging | `structlog` | JSON logs |
 | Spreadsheet import | `openpyxl` 3.1.x (MIT; pulls `et-xmlfile`) | ADR-072 / ADR-074 Q3: XLSX bulk import, read-only, with row, size and zip-ratio limits (Phase 7 M6) |
+| PDF rendering | `weasyprint` 70.x (BSD; pulls `pydyf`, `tinycss2`, `cssselect2`, `fonttools`, `zopfli`; needs system Pango and HarfBuzz) with bundled Noto fonts (SIL OFL 1.1) | ADR-086 / ADR-088 Q3: report cards and other documents in Latin, Bengali and Arabic; no network access for the renderer (Phase 9 M7a) |
 | Error tracking | `sentry-sdk` | |
 | Password hashing | `argon2-cffi` | Django Argon2 hasher |
 | MFA | `django-otp` (TOTP) / WebAuthn later | Decide in Phase 2 |
@@ -113,3 +114,4 @@ Exact Python and JS versions are locked in `backend/uv.lock` and `pnpm-lock.yaml
 - 2026-11-06 — Phase 2 libraries installed at the approved pins. `server-only` and PyYAML were deliberately not added (not approved).
 - 2026-11-26 — Phase 7 M6: `openpyxl` 3.1.x added for XLSX import (approved in ADR-074 Q3).
 - 2026-11-22 — Phase 5: Jinja2 3.1.x (sandboxed Studio templates, ADR-056) added; `jsonschema` and `pyyaml` promoted from transitive to direct dependencies (ADR-057/058).
+- 2026-12-01 — Phase 9 M7a: `weasyprint` 70.x and the bundled Noto fonts added (approved in ADR-088 Q3).
