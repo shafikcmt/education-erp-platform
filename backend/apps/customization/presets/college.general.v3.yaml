@@ -3,7 +3,7 @@
 code: college.general.v3
 institution_type: college
 version: 3
-default_for_type: true
+default_for_type: false
 name: {en: College (general), bn: কলেজ (সাধারণ)}
 suggested_modules: [academics, admissions, students, staff, attendance, examinations, fees]
 settings:
