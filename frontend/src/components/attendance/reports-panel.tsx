@@ -1,10 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { useInstitutionChoice } from "@/components/academics/institution-picker";
+import { DocumentButton } from "@/components/examinations/document-button";
+import { SELECT_CLASS } from "@/components/tenancy/simple-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -18,6 +20,9 @@ import { todayIso } from "./shared";
  * figures, each with a formula-safe CSV download. The server decides the scope (404 outside it). */
 export function ReportsPanel() {
   const t = useTranslations("attendance");
+  const locale = useLocale() === "bn" ? "bn" : "en";
+  const [template, setTemplate] = useState("");
+  const [unit, setUnit] = useState("");
   const { institution, picker } = useInstitutionChoice();
   const [day, setDay] = useState(todayIso());
   const [start, setStart] = useState(`${todayIso().slice(0, 7)}-01`);
@@ -91,6 +96,52 @@ export function ReportsPanel() {
                 ))}
               </tbody>
             </table>
+          </CardContent>
+        </Card>
+      ) : null}
+      {daily.data?.length ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("monthlyRegister")}</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+            <Field id="register-unit" label={t("unit")}>
+              {(aria) => (
+                <select
+                  className={SELECT_CLASS}
+                  value={unit || daily.data[0]?.unit}
+                  onChange={(e) => setUnit(e.target.value)}
+                  {...aria}
+                >
+                  {daily.data.map((r) => (
+                    <option key={r.unit} value={r.unit}>
+                      {r.unit_name}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
+            <Field id="register-template" label={t("registerTemplate")}>
+              {(aria) => (
+                <Input value={template} onChange={(e) => setTemplate(e.target.value)} {...aria} />
+              )}
+            </Field>
+            <DocumentButton
+              label={t("registerPdf")}
+              disabled={!template.trim()}
+              request={() =>
+                unwrap(
+                  api().POST("/api/v1/attendance/reports/unit-month/pdf/", {
+                    body: {
+                      unit: unit || daily.data[0]!.unit,
+                      month: day.slice(0, 7),
+                      template: template.trim(),
+                      locale,
+                    },
+                  }),
+                )
+              }
+            />
           </CardContent>
         </Card>
       ) : null}

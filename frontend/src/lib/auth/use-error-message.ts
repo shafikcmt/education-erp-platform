@@ -45,6 +45,7 @@ const KNOWN = new Set<string>([
   "role_in_use",
   "step_up_required",
   "stale_register",
+  "stale_sheet",
   "system_role_read_only",
   "validation_error",
 ]);
