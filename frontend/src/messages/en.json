@@ -1431,7 +1431,7 @@
     "papers": "Papers",
     "notScheduled": "Not scheduled",
     "addPapers": "Add papers of the classes",
-    "schedule": "Schedule",
+    "schedule": "Set date and time",
     "date": "Date",
     "startTime": "Start time",
     "minutes": "Minutes",
@@ -1478,6 +1478,7 @@
     "portalTitle": "Results",
     "noResults": "No results have been published.",
     "cgpa": "CGPA {value}",
-    "importCsv": "Import CSV"
+    "importCsv": "Import CSV",
+    "codeHint": "A code is lowercase: a letter, then letters, digits or _ (for example: theory)."
   }
 }

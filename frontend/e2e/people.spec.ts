@@ -188,7 +188,9 @@ test.describe("students, staff, timetable, import and the guardian portal", () =
     // Accessibility before the preview: axe can't enter a sandboxed frame without scripts.
     await noSeriousA11yIssues(page);
     await page.getByLabel(label(m, "students.actions.template")).fill("card");
-    await page.getByRole("button", { name: label(m, "students.actions.idCard") }).click();
+    await page
+      .getByRole("button", { name: label(m, "students.actions.idCard"), exact: true })
+      .click();
     const preview = page.getByTestId("print-preview");
     await expect(preview).toHaveAttribute("sandbox", "");
     await expect(preview).toHaveAttribute("srcdoc", /Ana Rahman · N-1 · Six A/);

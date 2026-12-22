@@ -53,7 +53,9 @@ def test_only_final_fresh_runs_publish_and_families_are_told_once(
             publication.publish(actor=owner.user, run=draft)
         with pytest.raises(PermissionDenied):
             publication.publish(actor=org.teacher, run=run)
-        with django_capture_on_commit_callbacks(execute=True):
+        # The notices are written inside the publishing transaction: an ``on_commit`` callback
+        # has no tenant transaction in production, so nothing may depend on one running.
+        with django_capture_on_commit_callbacks(execute=False):
             run = publication.publish(actor=owner.user, run=run)
         exam.refresh_from_db()
         assert exam.status == ExamStatus.PUBLISHED and run.published_at is not None

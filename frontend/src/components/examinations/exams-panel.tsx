@@ -16,7 +16,7 @@ import { unwrap } from "@/lib/api/errors";
 import { localName } from "@/lib/tenancy/context";
 
 import { useExamChoice } from "./exam-picker";
-import { NEXT_STATUS } from "./shared";
+import { COMPONENT_CODE, NEXT_STATUS } from "./shared";
 
 const KINDS = ["term", "final", "class_test", "model_test", "composite"] as const;
 type Detail = Schemas["ExamDetail"];
@@ -45,7 +45,9 @@ export function ExamsPanel() {
       {exams && !exams.length ? (
         <p className="text-muted-foreground text-sm">{t("noExams")}</p>
       ) : null}
-      {detail.data ? <ExamDetailView detail={detail.data} exams={exams ?? []} /> : null}
+      {detail.data ? (
+        <ExamDetailView key={detail.data.exam.id} detail={detail.data} exams={exams ?? []} />
+      ) : null}
     </div>
   );
 }
@@ -290,11 +292,16 @@ function Components({ detail, onSaved }: { detail: Detail; onSaved: () => Promis
               placeholder={t(`component.${field}`)}
               disabled={!editable}
               value={row[field]}
-              onChange={(e) => set(index, { [field]: e.target.value })}
+              onChange={(e) =>
+                set(index, {
+                  [field]: field === "code" ? e.target.value.toLowerCase() : e.target.value,
+                })
+              }
             />
           ))}
         </div>
       ))}
+      {editable ? <p className="text-muted-foreground text-xs">{t("codeHint")}</p> : null}
       {editable ? (
         <div className="flex gap-2">
           <Button
@@ -306,7 +313,9 @@ function Components({ detail, onSaved }: { detail: Detail; onSaved: () => Promis
           </Button>
           <Button
             size="sm"
-            disabled={!rows.length || rows.some((r) => !r.code || !r.name || !r.full)}
+            disabled={
+              !rows.length || rows.some((r) => !COMPONENT_CODE.test(r.code) || !r.name || !r.full)
+            }
             onClick={() =>
               void run(async () => {
                 await unwrap(

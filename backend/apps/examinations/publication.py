@@ -4,8 +4,8 @@
   run that is neither a draft nor stale. An earlier live publication of the same exam is
   superseded (it keeps its rows; ``unpublish_reason`` says why). The exam becomes ``published``.
   On the exam's **first** publication, students with a login and guardians who receive notices
-  get one in-app notice each (and an email when ``examinations.notify_email`` is on), after the
-  commit; later re-publications after an appeal do not notify again.
+  get one in-app notice each (and, after the commit, an email when
+  ``examinations.notify_email`` is on); later re-publications after an appeal do not notify again.
 * **Unpublish** with a reason: the rows stay, the portal hides the result, the exam returns to
   ``processed``.
 * CGPA (``processing.recompute_cumulative``) is recomputed for the run's students both times.
@@ -107,9 +107,9 @@ def publish(*, actor: Any, run: ResultRun, request: HttpRequest | None = None) -
         students = list(Result.objects.filter(run=row).values_list("student_id", flat=True))
         processing.recompute_cumulative(exam.institution_id, students)
         recipients = _recipients(students) if first else []
-        email = config_for(exam.institution_id).notify_email
-        if recipients:
-            transaction.on_commit(lambda: _notify(recipients, exam.name, email))
+        # Inside the transaction: an ``on_commit`` callback has no tenant transaction, so its
+        # queries are refused. ``notify`` itself defers the emails to after the commit.
+        _notify(recipients, exam.name, config_for(exam.institution_id).notify_email)
         audit(
             "examinations.run.published",
             actor=actor,

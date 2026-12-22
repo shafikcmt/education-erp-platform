@@ -41,3 +41,6 @@ export const NEXT_STATUS: Record<string, string[]> = {
   processed: [],
   published: [],
 };
+
+/** Component codes as the server accepts them: a lowercase letter, then letters, digits or _. */
+export const COMPONENT_CODE = /^[a-z][a-z0-9_]{0,31}$/;
