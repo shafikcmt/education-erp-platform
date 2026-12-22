@@ -224,6 +224,9 @@ test.describe("examinations: marks on a phone, publication, report card and port
     await page.getByRole("tab", { name: t("tabs.results") }).click();
     await page.getByRole("button", { name: t("process") }).click();
     await expect(page.getByTestId("results")).toContainText("Ana Rahman");
+    // A processed but unpublished result stays invisible to the family.
+    await guardian.goto(guardian.url().replace(/\/dashboard$/, "/portal"));
+    await expect(guardian.getByTestId("portal-results")).toContainText(t("noResults"));
     await page.getByRole("button", { name: t("publish"), exact: true }).click();
     await page
       .getByRole("dialog")
@@ -234,7 +237,7 @@ test.describe("examinations: marks on a phone, publication, report card and port
     await expectPdf(page, t("reportCards"));
 
     // 6. The guardian sees the child's result only, and downloads the report card.
-    await guardian.goto(guardian.url().replace(/\/dashboard$/, "/portal"));
+    await guardian.reload();
     const results = guardian.getByTestId("portal-results");
     await expect(results).toContainText("First Term");
     await expect(results).toContainText("64/100");

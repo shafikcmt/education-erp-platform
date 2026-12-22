@@ -209,6 +209,12 @@ def _check_locale(locale: str) -> None:
         raise ValidationError({"locale": f"Choose one of {', '.join(LOCALES)}."})
 
 
+def _number(value: Any) -> str:
+    """Marks as people write them: ``81.0000`` is 81 and ``64.5000`` is 64.5."""
+    text = str(value)
+    return text.rstrip("0").rstrip(".") if "." in text else text
+
+
 def _chosen(
     actor: Any, institution_id: Any, year_id: Any, results: list[Result], locale: str,
     unit_id: Any, student_id: Any, limit: int,
@@ -244,8 +250,8 @@ def _card_data(
         "subjects": [
             {
                 "name": names.get(s["subject"], ""),
-                "marks": s["marks"],
-                "full_marks": s["full_marks"],
+                "marks": _number(s["marks"]),
+                "full_marks": _number(s["full_marks"]),
                 "percentage": s["percentage"],
                 "letter": _text(s.get("letter")),
                 "point": _text(s.get("point")),
@@ -261,7 +267,7 @@ def _card_data(
         "positions": [
             {"scope": scope, "position": str(position)}
             for scope, position in sorted(result.positions.items())
-            if show_position and not scope.startswith("_")
+            if show_position and position and not scope.startswith("_")
         ],
         "issued_on": _today(),
     }
@@ -313,7 +319,8 @@ def _tabulation(
         cells = []
         for subject in subjects:
             row = by_subject.get(subject)
-            cells.append(f"{row['marks']} {row.get('letter') or ''}".strip() if row else "")
+            cell = f"{_number(row['marks'])} {row.get('letter') or ''}" if row else ""
+            cells.append(cell.strip())
         rows.append(
             {
                 "roll": person["roll"],

@@ -14,7 +14,8 @@ _WORDS = {
         "year": "Year", "exam": "Examination", "subject": "Subject", "marks": "Marks",
         "full": "Full marks", "percent": "%", "grade": "Grade", "point": "Point",
         "result": "Result", "passed": "Passed", "failed": "Failed", "total": "Total", "gpa": "GPA",
-        "position": "Position", "cgpa": "CGPA", "issued": "Date of issue", "date": "Date",
+        "position": "Position", "section": "In section", "class_": "In class",
+        "whole": "In institution", "cgpa": "CGPA", "issued": "Date of issue", "date": "Date",
         "time": "Start time", "duration": "Minutes", "room": "Room", "seat": "Seat",
         "draft": "DRAFT - not for distribution", "signature": "Controller of examinations",
     },
@@ -25,7 +26,8 @@ _WORDS = {
         "year": "শিক্ষাবর্ষ", "exam": "পরীক্ষা", "subject": "বিষয়", "marks": "প্রাপ্ত নম্বর",
         "full": "পূর্ণমান", "percent": "শতকরা", "grade": "গ্রেড", "point": "পয়েন্ট",
         "result": "ফলাফল", "passed": "উত্তীর্ণ", "failed": "অনুত্তীর্ণ", "total": "মোট",
-        "gpa": "জিপিএ", "position": "মেধাক্রম", "cgpa": "সিজিপিএ", "issued": "প্রদানের তারিখ",
+        "gpa": "জিপিএ", "position": "মেধাক্রম", "section": "শাখায়", "class_": "শ্রেণিতে",
+        "whole": "প্রতিষ্ঠানে", "cgpa": "সিজিপিএ", "issued": "প্রদানের তারিখ",
         "date": "তারিখ", "time": "শুরুর সময়", "duration": "মিনিট", "room": "কক্ষ", "seat": "আসন",
         "draft": "খসড়া - বিতরণের জন্য নয়", "signature": "পরীক্ষা নিয়ন্ত্রক",
     },
@@ -49,7 +51,10 @@ _REPORT_CARD = (
 {% if grade %} | [grade]: {{ grade }}{% endif %} |
 [result]: <strong>{% if passed %}[passed]{% else %}[failed]{% endif %}</strong></p>
 {% if positions %}<p>[position]:
-{% for p in positions %} {{ p.scope }} {{ p.position }}{% endfor %}</p>{% endif %}
+{% for p in positions %}{% if not loop.first %}, {% endif %}
+{% if p.scope == "section" %}[section]{% elif p.scope == "class" %}[class_]
+{% else %}[whole]{% endif %}
+{{ p.position }}{% endfor %}</p>{% endif %}
 <p>[issued]: {{ issued_on }}</p><p style="margin-top: 18mm">________________<br>[signature]</p>"""
 )
 

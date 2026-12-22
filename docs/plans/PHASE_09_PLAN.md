@@ -571,7 +571,16 @@ Processing, rendering and publication notices run as tenant tasks (no platform s
 - **Also:** tabulation and merit CSV.
 - **Still open:** the owner's review of sample PDFs (ADR-088 Q3).
 
+### 18.9 M9 and M10 — screens, real-stack journey, self-review (2026-12-22, branch `claude/confident-albattani-ezskle`)
+
+- **Screens (`/examinations`, en and bn):** marks entry and moderation (phone cards, CSV export and import, stale-sheet reload), exam setup, results (process, publish, unpublish, CSV), admit cards and seat plans, grading schemes; portal results with PDF downloads; PDF buttons for ID card, transfer certificate and monthly register.
+- **Smaller than §13:** the scheme editor edits the definition as JSON with a try-a-mark preview (no field-by-field editor); run comparison shows the number of changed students, not the rows.
+- **E2E (`frontend/e2e/examinations.spec.ts`):** teacher enters marks on a phone and submits; the owner locks, processes and publishes; the guardian sees nothing before publication, then the result, and downloads the report card.
+- **Fixed in M10:** see `docs/security/PHASE_09_SECURITY_REVIEW.md` §1 (G1: publishing returned 500 and sent no notices).
+- **Still open (exit criteria §17):** the owner's sample PDF review; Arabic document templates and their checks; GitHub CI on these commits.
+
 ### Change notes
+- 2026-12-22 — §18.8 and §18.9 added.
 - 2026-11-29 — Created (Proposed) after the owner approved Phase 8 (ADR-082).
 - 2026-12-01 — Approved by the owner with all recommended answers (ADR-083 to ADR-088 Accepted).
 - 2026-12-01 — §18.7 added (M7 split into M7a and M7b; M7a notes).
