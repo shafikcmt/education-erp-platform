@@ -36,6 +36,8 @@ h1 { font-size: 15pt; margin: 0 0 2mm; } h2 { font-size: 12pt; margin: 3mm 0 2mm
 table { width: 100%; border-collapse: collapse; margin: 2mm 0; }
 thead { display: table-header-group; } tr { page-break-inside: avoid; }
 th, td { border: 0.4pt solid #444; padding: 1mm 1.5mm; text-align: left; vertical-align: top; }
+[dir="rtl"] { direction: rtl; text-align: right; }
+[dir="rtl"] th, [dir="rtl"] td { text-align: right; }
 .page { page-break-before: always; } .page:first-child { page-break-before: auto; }
 """
 

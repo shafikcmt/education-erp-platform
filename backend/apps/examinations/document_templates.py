@@ -6,6 +6,8 @@ its own template of the same kind and choose it instead. Page layout comes from
 
 from __future__ import annotations
 
+import re
+
 _WORDS = {
     "en": {
         "report_card": "Report card", "transcript": "Academic transcript",
@@ -31,7 +33,30 @@ _WORDS = {
         "date": "তারিখ", "time": "শুরুর সময়", "duration": "মিনিট", "room": "কক্ষ", "seat": "আসন",
         "draft": "খসড়া - বিতরণের জন্য নয়", "signature": "পরীক্ষা নিয়ন্ত্রক",
     },
+    "ar": {
+        "report_card": "كشف الدرجات", "transcript": "السجل الأكاديمي",
+        "admit_card": "بطاقة دخول الامتحان", "tabulation": "جدول النتائج",
+        "seat_plan": "توزيع المقاعد", "name": "الاسم", "number": "رقم الطالب",
+        "roll": "رقم القيد", "unit": "الصف / الشعبة", "year": "العام الدراسي",
+        "exam": "الامتحان", "subject": "المادة", "marks": "الدرجة المحصلة",
+        "full": "الدرجة الكاملة", "percent": "النسبة المئوية", "grade": "التقدير",
+        "point": "النقاط", "result": "النتيجة", "passed": "ناجح", "failed": "راسب",
+        "total": "المجموع", "gpa": "المعدل", "position": "الترتيب", "section": "في الشعبة",
+        "class_": "في الصف", "whole": "في المؤسسة", "cgpa": "المعدل التراكمي",
+        "issued": "تاريخ الإصدار", "date": "التاريخ", "time": "وقت البدء",
+        "duration": "المدة بالدقائق", "room": "القاعة", "seat": "المقعد",
+        "draft": "مسودة - ليست للتوزيع", "signature": "مراقب الامتحانات",
+    },
 }  # fmt: skip
+
+_RIGHT_TO_LEFT = frozenset({"ar"})
+# Codes, numbers and dates read left to right. Without a left-to-right mark on both sides a
+# right-to-left paragraph prints "A+" as "+A" and reverses a date.
+_LTR_VALUE = re.compile(
+    r"\{\{ (?:\w\.)?(?:number|roll|marks|full_marks|percentage|letter|point|total|gpa|cgpa|"
+    r"grade|position|issued_on|date|start_time|duration|room|seat|year) \}\}"
+)
+_LRM = "\u200e"
 
 _HEAD = "<h1>{{ institution }}</h1>"
 
@@ -120,4 +145,7 @@ def default_template(kind: str, locale: str) -> str:
     source = _SOURCES[kind]
     for key, word in _WORDS.get(locale, _WORDS["en"]).items():
         source = source.replace(f"[{key}]", word)
+    if locale in _RIGHT_TO_LEFT:
+        source = _LTR_VALUE.sub(lambda m: f"{_LRM}{m.group(0)}{_LRM}", source)
+        return f'<div dir="rtl" lang="{locale}">{source}</div>'
     return source

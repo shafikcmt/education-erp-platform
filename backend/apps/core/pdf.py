@@ -65,7 +65,9 @@ def font_css() -> str:
                 f"@font-face {{ font-family: '{family}'; font-weight: {weight}; "
                 f"src: url('{uri}') format('woff'); }}"
             )
-    return "\n".join(rules) + f"\nbody {{ font-family: {STACK}; }}"
+    # ``@page`` too: margin boxes (page numbers) don't inherit from ``body``.
+    stack = f"body {{ font-family: {STACK}; }}\n@page {{ font-family: {STACK}; }}"
+    return "\n".join(rules) + "\n" + stack
 
 
 def _fetcher() -> Any:

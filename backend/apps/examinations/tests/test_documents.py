@@ -5,6 +5,8 @@ expired documents are purged; seats are allocated by capacity and can mix classe
 from __future__ import annotations
 
 import datetime as dt
+import subprocess
+import tempfile
 from datetime import timedelta
 
 import pytest
@@ -52,7 +54,22 @@ def _pdf(bucket, row) -> bytes:
     return body
 
 
-@pytest.mark.parametrize("locale", ["en", "bn"])
+def _assert_fonts(data: bytes, locale: str) -> None:
+    """The labels are set in the bundled font of their script, never a system fallback."""
+    with tempfile.NamedTemporaryFile(suffix=".pdf") as file:
+        file.write(data)
+        file.flush()
+        fonts = subprocess.run(  # noqa: S603 - fixed arguments, our own file
+            ["pdffonts", file.name],  # noqa: S607
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+    family = {"en": "ERP-Latin", "bn": "ERP-Bengali", "ar": "ERP-Arabic"}[locale]
+    assert family in fonts and "DejaVu" not in fonts, fonts
+
+
+@pytest.mark.parametrize("locale", ["en", "bn", "ar"])
 def test_staff_documents_render(
     org,
     owner,
@@ -80,12 +97,12 @@ def test_staff_documents_render(
                 actor=actor, exam=exam, date=exam.start_date, room_ids=[room.pk], locale=locale
             ),
         ):
-            _pdf(bucket, _ready(later, make))
+            _assert_fonts(_pdf(bucket, _ready(later, make)), locale)
         with pytest.raises(ValidationError, match="nothing to print"):
             documents.transcript(actor=actor, student=ana, locale=locale)  # not published yet
         publication.publish(actor=actor, run=run)
         row = _ready(later, lambda: documents.transcript(actor=actor, student=ana, locale=locale))
-        _pdf(bucket, row)
+        _assert_fonts(_pdf(bucket, row), locale)
         csv = documents.tabulation_csv(actor=actor, run=run)
         assert "Ana" in csv and "position_section" in csv
         # the requester only, while they still hold the permission
@@ -94,10 +111,18 @@ def test_staff_documents_render(
         assert files_documents.download_url(row)
 
 
+def test_arabic_keeps_left_to_right_values_in_order():
+    source = default_template("examinations.report_card", "ar")
+    assert source.startswith('<div dir="rtl" lang="ar">')
+    assert "\u200e{{ s.letter }}\u200e" in source and "\u200e{{ issued_on }}\u200e" in source
+    assert "\u200e{{ name }}" not in source  # names keep their own direction
+    assert "\u200e" not in default_template("examinations.report_card", "bn")
+
+
 def test_every_default_template_parses():
     from apps.customization.templates_engine import check_source
 
-    for locale in ("en", "bn"):
+    for locale in ("en", "bn", "ar"):
         for kind in ("report_card", "transcript", "admit_card", "tabulation_sheet", "seat_plan"):
             source = default_template(f"examinations.{kind}", locale)
             check_source(source, html=True)

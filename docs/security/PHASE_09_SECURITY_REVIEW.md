@@ -15,6 +15,7 @@
 | G1 | **Publishing a result committed and then returned 500.** The notification queries ran in an `on_commit` callback, outside any tenant transaction, so the tenant query guard refused them and no notice was sent. The unit tests ran the callback inside a bound transaction and missed it. | Real-stack E2E | Notices are written inside the publishing transaction (emails are still sent after commit); regression test |
 | G2 | The component-code field accepted capitals that the server refuses, with only a generic error | Real-stack E2E | The form lowercases the code and explains the format |
 | G3 | Two different buttons were both labelled "Schedule" | Real-stack E2E | The paper button is "Set date and time" |
+| G5 | Page numbers used a system font in every PDF | Per-script font check added to the document tests | `@page` uses the bundled font stack |
 | G4 | Report cards and tabulation sheets printed marks as `81.0000`, and merit positions as untranslated scope keys | Reading sample PDFs | Trailing zeros are trimmed; positions use en and bn words |
 
 ## 2. Review of the attack surface
@@ -33,7 +34,7 @@
 ## 3. Residual risks and open items (for the owner)
 
 1. **Sample PDFs are not yet reviewed** (ADR-088 Q3).
-2. **Document checks cover English and Bengali templates only.** The renderer is tested with Arabic text, but there is no Arabic document template; the plan's exit criterion names Arabic.
+2. **The Arabic document wording is not reviewed by a native reader.** The templates and their font checks exist; no screen offers Arabic yet.
 3. **Text copied out of a PDF** can reorder Bengali conjuncts and mis-map some Arabic glyphs (plan §18.7). Rendering is correct.
 4. **An optional subject chosen per student** is not modelled; check this before using a scheme whose optional-subject rule matters.
 5. **Seat plans are computed, not stored** (plan §18.8): the printed PDF is the record of what was used.

@@ -579,7 +579,15 @@ Processing, rendering and publication notices run as tenant tasks (no platform s
 - **Fixed in M10:** see `docs/security/PHASE_09_SECURITY_REVIEW.md` §1 (G1: publishing returned 500 and sent no notices).
 - **Still open (exit criteria §17):** the owner's sample PDF review; Arabic document templates and their checks; GitHub CI on these commits.
 
+### 18.10 Arabic documents and run comparison (2026-12-22)
+
+- **Arabic templates** for the five documents, right to left, with a left-to-right mark around codes, numbers and dates (the renderer ignores `unicode-bidi: isolate`). The API accepts `locale: "ar"`; the screens still ask only for en or bn, as there is no Arabic UI. **The Arabic wording needs a native reader's review.**
+- **Fixed:** page numbers fell back to a system font in every document (`@page` did not inherit the bundled fonts).
+- **Tests:** staff documents and the transcript are checked for the bundled font of each script (en, bn, ar).
+- **Run comparison** now lists each changed student with the values before and after.
+
 ### Change notes
+- 2026-12-22 — §18.10 added (supersedes the Arabic and run-comparison items of §18.9).
 - 2026-12-22 — §18.8 and §18.9 added.
 - 2026-11-29 — Created (Proposed) after the owner approved Phase 8 (ADR-082).
 - 2026-12-01 — Approved by the owner with all recommended answers (ADR-083 to ADR-088 Accepted).

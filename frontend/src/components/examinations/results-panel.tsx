@@ -131,6 +131,18 @@ function RunView({
       ),
   });
   const path = { run_id: run.id };
+  const summary = (values: Schemas["RunChange"]["before"]) =>
+    values
+      ? [
+          Number(values.total),
+          values.gpa ? `${t("gpa")} ${values.gpa}` : "",
+          values.grade,
+          values.passed ? t("passed") : t("failed"),
+          values.eligible ? "" : t("notEligible"),
+        ]
+          .filter((part) => part !== "")
+          .join(" · ")
+      : "—";
   const document = (body: Omit<Schemas["DocumentRequestRequest"], "mix">) =>
     unwrap(api().POST("/api/v1/examinations/documents/", { body: { ...body, mix: true } }));
   return (
@@ -187,7 +199,17 @@ function RunView({
         {run.draft ? <Alert variant="warning">{t("draftHint")}</Alert> : null}
         {run.stale ? <Alert variant="warning">{t("staleRun")}</Alert> : null}
         {changes.data ? (
-          <p data-testid="run-changes">{t("changes", { count: changes.data.length })}</p>
+          <div className="grid gap-1" data-testid="run-changes">
+            <p>{t("changes", { count: changes.data.length })}</p>
+            <ul className="text-muted-foreground grid gap-1">
+              {changes.data.map((c) => (
+                <li key={c.student}>
+                  {detail.data?.results.find((r) => r.student === c.student)?.name ?? t("notInRun")}
+                  : {summary(c.before)} → {summary(c.after)}
+                </li>
+              ))}
+            </ul>
+          </div>
         ) : null}
         {can("document.generate") ? (
           <div className="flex flex-wrap gap-3">

@@ -1479,6 +1479,7 @@
     "noResults": "No results have been published.",
     "cgpa": "CGPA {value}",
     "importCsv": "Import CSV",
-    "codeHint": "A code is lowercase: a letter, then letters, digits or _ (for example: theory)."
+    "codeHint": "A code is lowercase: a letter, then letters, digits or _ (for example: theory).",
+    "notInRun": "A student no longer in this run"
   }
 }
