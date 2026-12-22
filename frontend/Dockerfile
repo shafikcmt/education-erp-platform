@@ -34,6 +34,8 @@ ENV NODE_ENV=production \
     PORT=3000 \
     HOSTNAME=0.0.0.0
 WORKDIR /app
+# Fixed base packages the pinned image does not carry yet (Trivy gate).
+RUN apk upgrade --no-cache busybox busybox-binsh ssl_client libcrypto3 libssl3
 # The standalone server needs only `node`; drop bundled npm/corepack (unused, carry CVEs).
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
       /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn* /usr/local/bin/yarn*

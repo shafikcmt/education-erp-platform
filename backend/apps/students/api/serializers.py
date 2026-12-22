@@ -216,3 +216,8 @@ class PortalInviteSerializer(serializers.ModelSerializer[PortalInvite]):
         model = PortalInvite
         fields = ["id", "invitation_id", "kind", "record_id", "linked_at"]
         read_only_fields = fields
+
+
+class DocumentPdfRequestSerializer(serializers.Serializer[Any]):
+    template = serializers.CharField(max_length=64)
+    locale = serializers.CharField(max_length=5, default="en")

@@ -13,6 +13,7 @@ from apps.academics import services as academics
 from apps.core.tenancy import tenant_atomic
 from apps.examinations import services
 from apps.students import services as students
+from apps.students.models import Guardian, Student
 from apps.tenancy.models import Institution, Membership
 from tests.helpers import make_user
 from tests.isolation.factories import grant_role
@@ -81,3 +82,22 @@ def two(org, owner, world):
         )
         students.enroll(actor=owner.user, student=bo, year=world["year"], unit=world["a"])
     return {**world, "bo": bo}
+
+
+@pytest.fixture
+def family(org, owner, two):
+    """Rina (Ana's mother) with a login who receives notices; Ana herself has a login."""
+    rina = make_user("rina-results@example.com").user
+    grant_role(org.tenant, rina, "guardian")
+    ana_login = make_user("ana-results@example.com").user
+    grant_role(org.tenant, ana_login, "student")
+    with tenant_atomic(org.tenant):
+        link = students.link_guardian(actor=owner.user, student=two["ana"], relation="mother",
+                                      values={"name": "Rina", "phone": "01711000020"})  # fmt: skip
+        Guardian.objects.filter(pk=link.guardian_id).update(
+            membership=Membership.objects.get(user=rina)
+        )
+        Student.objects.filter(pk=two["ana"].pk).update(
+            membership=Membership.objects.get(user=ana_login)
+        )
+    return {"rina": rina, "ana": ana_login}

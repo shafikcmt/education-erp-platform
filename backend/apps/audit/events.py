@@ -186,6 +186,7 @@ EVENTS: dict[str, frozenset[str]] = {
     # files (Phase 6 M3); never names, keys or contents
     "files.file.upload_requested": frozenset({"purpose", "size"}),
     "files.file.verified": frozenset({"status", "scan"}),
+    "files.document.requested": frozenset({"kind"}),
     "files.file.deleted": frozenset({"purpose"}),
     # academic structure (Phase 6 M1)
     "academics.year.created": frozenset({"ref"}),

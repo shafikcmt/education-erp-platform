@@ -21,6 +21,7 @@ from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from apps.files.api.serializers import GeneratedDocumentSerializer
 from apps.identity.api.utils import service_errors
 from apps.identity.models import User
 from apps.rbac.engine import ScopeTarget
@@ -439,6 +440,56 @@ class StudentIdCardView(StudentsBaseView):
                 actor=_actor(request), student=student, template_key=template, locale=locale
             )
         return Response({"html": html})
+
+
+class TransferCertificatePdfView(StudentsBaseView):
+    permission_classes = [HasTenantPermission({"POST": "students.student.view"})]
+
+    @extend_schema(
+        tags=TAGS, summary="Queue the transfer certificate as PDF",
+        request=s.DocumentPdfRequestSerializer, responses={202: GeneratedDocumentSerializer},
+    )  # fmt: skip
+    def post(self, request: Request, student_id: str, certificate_id: str) -> Response:
+        student = _student(request, student_id)
+        v = _valid(s.DocumentPdfRequestSerializer, request.data)
+        try:
+            row = TransferCertificate.objects.filter(pk=certificate_id, student=student).first()
+        except (ValueError, ValidationError):
+            row = None
+        if row is None:
+            raise NotFound()
+        with service_errors():
+            html = lifecycle.transfer_certificate_document(
+                actor=_actor(request), certificate=row, template_key=v["template"],
+                locale=v["locale"],
+            )  # fmt: skip
+            queued = lifecycle.document_pdf(
+                actor=_actor(request), student=student, kind="students.transfer_certificate",
+                html=html, name="transfer-certificate", request=request._request,
+            )  # fmt: skip
+        return Response(GeneratedDocumentSerializer(queued).data, status=status.HTTP_202_ACCEPTED)
+
+
+class StudentIdCardPdfView(StudentsBaseView):
+    permission_classes = [HasTenantPermission({"POST": "students.student.view"})]
+
+    @extend_schema(
+        tags=TAGS, summary="Queue the ID card as PDF",
+        request=s.DocumentPdfRequestSerializer, responses={202: GeneratedDocumentSerializer},
+    )  # fmt: skip
+    def post(self, request: Request, student_id: str) -> Response:
+        student = _student(request, student_id)
+        v = _valid(s.DocumentPdfRequestSerializer, request.data)
+        with service_errors():
+            html = lifecycle.id_card(
+                actor=_actor(request), student=student, template_key=v["template"],
+                locale=v["locale"],
+            )  # fmt: skip
+            queued = lifecycle.document_pdf(
+                actor=_actor(request), student=student, kind="students.id_card", html=html,
+                name="id-card", request=request._request,
+            )  # fmt: skip
+        return Response(GeneratedDocumentSerializer(queued).data, status=status.HTTP_202_ACCEPTED)
 
 
 class PromotionPreviewView(StudentsBaseView):

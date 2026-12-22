@@ -55,3 +55,44 @@ class StoredFile(TenantScopedModel):
 
     def __str__(self) -> str:
         return f"{self.purpose}:{self.pk}"
+
+
+class GeneratedDocument(TenantScopedModel):
+    """A PDF the system renders for one requester (Phase 9 M7b; ADR-086). The HTML is built and
+    authorised in the request; a tenant task lays it out, stores the file and clears the HTML.
+    Documents expire and are rendered again on demand (operation P30 removes them)."""
+
+    class Status(models.TextChoices):
+        QUEUED = "queued", "Queued"
+        READY = "ready", "Ready"
+        FAILED = "failed", "Failed"
+
+    kind = models.CharField(max_length=64)
+    name = models.CharField(max_length=200)
+    html = models.TextField(blank=True)
+    status = models.CharField(max_length=16, choices=Status.choices, default=Status.QUEUED)
+    error = models.CharField(max_length=200, blank=True)
+    file_id = models.UUIDField(null=True, blank=True)
+    requested_by = models.UUIDField()
+    permission = models.CharField(max_length=80)  # checked again at download
+    institution_id = models.UUIDField(null=True, blank=True)
+    # What the content was made from, so its module can withdraw it (e.g. unpublished results).
+    source_type = models.CharField(max_length=64, blank=True)
+    source_id = models.UUIDField(null=True, blank=True)
+    expires_at = models.DateTimeField()
+
+    class Meta(TenantScopedModel.Meta):
+        db_table = "files_generateddocument"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(status__in=["queued", "ready", "failed"]),
+                name="files_document_status",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["tenant", "expires_at"]),
+            models.Index(fields=["tenant", "source_type", "source_id"]),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.kind}:{self.pk}"

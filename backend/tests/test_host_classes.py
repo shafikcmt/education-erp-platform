@@ -184,6 +184,16 @@ TENANT_HOST_ROUTES = {
     "api/v1/public/admissions/status/documents/": True,
     "api/v1/public/admissions/status/documents/confirm/": True,
     # Phase 6 M3: files (module-gated, behind the membership gate)
+    # Phase 9 M7b-M8: generated PDFs, exam documents and seat plans (behind the membership gate)
+    "api/v1/files/documents/<str:document_id>/": False,
+    "api/v1/attendance/reports/unit-month/pdf/": False,
+    "api/v1/students/<str:student_id>/id-card/pdf/": False,
+    "api/v1/students/<str:student_id>/transfer-certificates/<str:certificate_id>/pdf/": False,
+    "api/v1/examinations/documents/": False,
+    "api/v1/examinations/portal/students/<str:student_id>/documents/": False,
+    "api/v1/examinations/runs/<str:run_id>/tabulation.csv": False,
+    "api/v1/examinations/exams/<str:exam_id>/rooms/": False,
+    "api/v1/examinations/exams/<str:exam_id>/seat-plan/": False,
     "api/v1/files/uploads/": False,
     "api/v1/files/<str:file_id>/": False,
     "api/v1/files/<str:file_id>/confirm/": False,

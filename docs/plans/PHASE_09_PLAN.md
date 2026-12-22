@@ -535,6 +535,60 @@ Processing, rendering and publication notices run as tenant tasks (no platform s
 - **Test helpers:** the shared exam helpers moved to `examinations/tests/helpers.py` and the `two` fixture to `conftest.py`.
 - **Verification (local, not GitHub CI):** backend **1217 passed, 9 skipped**, coverage 93.77%; lint, types, import contracts, migration check and OpenAPI are clean.
 
+### 18.7 M7a — PDF renderer, bundled fonts and script checks (2026-12-01, branch `feat/phase-09-m7`)
+
+- **Deviation from §14: M7 is split into M7a and M7b.**
+  - **M7a (this branch):** the rendering engine, fonts, system libraries, CI and the verification tests, plus sample PDFs for the owner's review (ADR-088 Q3). It must not be merged before the owner has reviewed the samples.
+  - **M7b (next):** the document templates (report card, transcript, admit card, tabulation sheet, seat plan; en and bn defaults), tenant-prefixed storage with expiry and the P30 cleanup, the endpoints, and the retrofit of the earlier printable documents (ID card, transfer certificate, monthly register).
+  - Reason: the renderer, its dependency and the fonts are a separate review question (dependency, licence, script quality) from the document content.
+- **New dependency `weasyprint>=70,<71`** (ADR-086). It pulls in `pydyf`, `tinycss2`, `cssselect2`, `fonttools` and `zopfli` (pure Python or wheels). It needs the system libraries Pango and HarfBuzz for text shaping. The backend image installs `libpango-1.0-0`, `libpangoft2-1.0-0` and `libharfbuzz-subset0`, and the runtime stage runs a smoke render at build time. CI installs Pango and `poppler-utils`.
+- **Fonts** (`apps/core/fonts`, about 344 KB): Noto Sans (Latin), Noto Sans Bengali and Noto Naskh Arabic, regular and bold, WOFF from @fontsource 5.3.0. Licence: SIL OFL 1.1 (`OFL-LICENSE.txt` shipped). They are pinned by `SHA256SUMS` and verified once per process; a mismatch stops the rendering.
+- **`apps/core/pdf.py`:**
+  - One font family per script, used as a stack. One shared family name merged the files into one embedded font with colliding glyph ids.
+  - A URL fetcher serves only the bundled fonts. Any other URL (network, `file:`, `data:`) stops the rendering (fail closed).
+  - Limits: `MAX_HTML` 2,000,000 characters and `MAX_PAGES` 200.
+- **Tests (`core/tests/test_pdf.py`, 8):**
+  - fonts are checksummed and embedded per script, with no system-font fallback;
+  - Latin text round-trips exactly; Bengali text keeps every character;
+  - a Bengali conjunct is shaped (narrower than its parts kept apart by a ZWNJ, measured on a raster);
+  - an Arabic paragraph is laid out right to left;
+  - external, file, stylesheet and background URLs are refused;
+  - the page and size limits hold.
+  - The tests fail (they do not skip) when the poppler tools are missing.
+- **Known limitation (text extraction, not rendering):** the rendering is correct (checked visually). Copying text out of the PDF can reorder a Bengali conjunct's characters (for example ন্ত্র comes out in another order), and some Arabic glyphs map to the wrong characters (for example بسم can come out as جسم). The probable cause is the font-subsetting path: the local check ran without the HarfBuzz subsetter (WeasyPrint fell back to fontTools), while the image installs `libharfbuzz-subset0`. Bengali keeps every character (tested); Arabic copy-paste is imperfect locally. Arabic is not a launch language; re-check extraction on the image when Arabic documents are planned.
+- **Local Docker build not run:** the local sandbox cannot reach the Debian mirror. GitHub CI builds the image, including the smoke render.
+
+### 18.8 M7b and M8 — documents and seat plans (2026-12-22, branch `claude/confident-albattani-ezskle`)
+
+- **Generated PDFs (`apps.files.documents`, table `files_generateddocument`, RLS):** a module authorises and renders the HTML in the request; the tenant task `files.render_document` lays it out and stores it. Only the requester downloads, while still holding the permission and before expiry. **P30** purges expired documents.
+- **Documents (`examinations/documents.py`):** report cards, transcripts, admit cards, tabulation sheets and seat plans, with shipped en and bn templates and optional published tenant templates.
+  - Staff need `document.generate` (plus `result.view` for results). Exam managers, moderators and holders of student view cover their institution or campus; others only their assigned units.
+  - Families get published report cards and transcripts only. Their copies expire after one day, and unpublishing or superseding a run withdraws its PDFs at once.
+  - Admit cards apply `examinations.eligibility` rules with `attendance.*` only, because no result exists yet.
+  - At most 150 students per card document.
+- **Seat plans (M8, `examinations/seating.py`):** pure allocation by class and roll, optional class mixing, room capacities. **Computed on demand and not stored** (a deviation from "assign" in §8): no new table; the printed PDF is the copy used.
+- **Retrofit:** `POST …/pdf/` for ID cards, transfer certificates and the monthly register.
+- **Also:** tabulation and merit CSV.
+- **Still open:** the owner's review of sample PDFs (ADR-088 Q3).
+
+### 18.9 M9 and M10 — screens, real-stack journey, self-review (2026-12-22, branch `claude/confident-albattani-ezskle`)
+
+- **Screens (`/examinations`, en and bn):** marks entry and moderation (phone cards, CSV export and import, stale-sheet reload), exam setup, results (process, publish, unpublish, CSV), admit cards and seat plans, grading schemes; portal results with PDF downloads; PDF buttons for ID card, transfer certificate and monthly register.
+- **Smaller than §13:** the scheme editor edits the definition as JSON with a try-a-mark preview (no field-by-field editor); run comparison shows the number of changed students, not the rows.
+- **E2E (`frontend/e2e/examinations.spec.ts`):** teacher enters marks on a phone and submits; the owner locks, processes and publishes; the guardian sees nothing before publication, then the result, and downloads the report card.
+- **Fixed in M10:** see `docs/security/PHASE_09_SECURITY_REVIEW.md` §1 (G1: publishing returned 500 and sent no notices).
+- **Still open (exit criteria §17):** the owner's sample PDF review; Arabic document templates and their checks; GitHub CI on these commits.
+
+### 18.10 Arabic documents and run comparison (2026-12-22)
+
+- **Arabic templates** for the five documents, right to left, with a left-to-right mark around codes, numbers and dates (the renderer ignores `unicode-bidi: isolate`). The API accepts `locale: "ar"`; the screens still ask only for en or bn, as there is no Arabic UI. **The Arabic wording needs a native reader's review.**
+- **Fixed:** page numbers fell back to a system font in every document (`@page` did not inherit the bundled fonts).
+- **Tests:** staff documents and the transcript are checked for the bundled font of each script (en, bn, ar).
+- **Run comparison** now lists each changed student with the values before and after.
+
 ### Change notes
+- 2026-12-22 — §18.10 added (supersedes the Arabic and run-comparison items of §18.9).
+- 2026-12-22 — §18.8 and §18.9 added.
 - 2026-11-29 — Created (Proposed) after the owner approved Phase 8 (ADR-082).
 - 2026-12-01 — Approved by the owner with all recommended answers (ADR-083 to ADR-088 Accepted).
+- 2026-12-01 — §18.7 added (M7 split into M7a and M7b; M7a notes).

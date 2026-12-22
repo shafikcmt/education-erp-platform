@@ -16,6 +16,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PATH="/opt/venv/bin:${PATH}"
 RUN groupadd --system --gid 10001 app \
  && useradd --system --uid 10001 --gid app --home-dir /app --shell /usr/sbin/nologin app
+# Phase 9 M7 (ADR-086): WeasyPrint lays documents out with Pango and HarfBuzz (system libraries).
+# Fonts are bundled in the code (apps/core/fonts), so no font packages are installed.
+# Fails closed: an unreachable mirror stops the build.
+RUN apt-get update --error-on=any \
+ && apt-get install -y --no-install-recommends \
+      libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 
 # ---------------------------------------------------------------- dependency builders
@@ -62,6 +69,8 @@ RUN python -m pip uninstall -y pip setuptools wheel >/dev/null 2>&1 || true \
  && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' zlib1g)" ge 1:1.2.13.dfsg-1+deb12u1 \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=deps-prod /opt/venv /opt/venv
+# The PDF engine must load its libraries (ADR-086): fail the build otherwise.
+RUN python -c "from weasyprint import HTML; HTML(string='<p>ok</p>').write_pdf()"
 COPY --chown=app:app . /app
 USER app
 EXPOSE 8000

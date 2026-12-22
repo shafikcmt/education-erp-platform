@@ -6,7 +6,7 @@ from typing import Any
 
 from rest_framework import serializers
 
-from apps.files.models import StoredFile
+from apps.files.models import GeneratedDocument, StoredFile
 
 
 class StoredFileSerializer(serializers.ModelSerializer[StoredFile]):
@@ -30,6 +30,16 @@ class UploadSlotSerializer(serializers.Serializer[Any]):
     file = StoredFileSerializer()
     url = serializers.URLField()
     fields = serializers.DictField(child=serializers.CharField())  # type: ignore[assignment]  # field name shadows a DRF attribute
+
+
+class GeneratedDocumentSerializer(serializers.Serializer[Any]):
+    id = serializers.UUIDField()
+    kind = serializers.CharField()
+    name = serializers.CharField()
+    status = serializers.ChoiceField(choices=GeneratedDocument.Status.choices)
+    error = serializers.CharField(allow_blank=True)
+    expires_at = serializers.DateTimeField()
+    url = serializers.CharField(allow_null=True, required=False)
 
 
 class DownloadSerializer(serializers.Serializer[Any]):

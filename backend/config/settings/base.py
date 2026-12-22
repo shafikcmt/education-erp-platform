@@ -300,6 +300,8 @@ STUDENTS_PROMOTION_CONTEXT: list[str] = [
     "apps.examinations.processing.promotion_context",
 ]
 EXAMINATIONS_ELIGIBILITY_CONTEXT: list[str] = ["apps.attendance.stats.exam_context"]
+# Phase 9 M7-M8: rooms for admit cards and seat plans (examinations does not import timetable).
+EXAMINATIONS_ROOMS = "apps.timetable.selectors.exam_rooms"
 STUDENTS_ASSIGNED_UNITS: list[str] = [
     "apps.students.selectors.taught_units",
     "apps.staff.selectors.advised_units",
@@ -476,6 +478,12 @@ CELERY_BEAT_SCHEDULE = {
     "tenancy-purge-signups": {
         "task": "tenancy.purge_signups",
         "schedule": 24 * 60 * 60.0,
+        "options": {"queue": "default"},
+    },
+    # Phase 9 M7 (P30): delete expired generated PDFs and their files.
+    "files-document-housekeeping": {
+        "task": "files.document_housekeeping",
+        "schedule": 6 * 60 * 60.0,
         "options": {"queue": "default"},
     },
     # Phase 8 M5 (P29): lock old attendance registers, refresh low-attendance flags.

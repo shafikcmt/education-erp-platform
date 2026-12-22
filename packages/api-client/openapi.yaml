@@ -1717,6 +1717,30 @@ paths:
               schema:
                 $ref: '#/components/schemas/RegisterDocument'
           description: ''
+  /api/v1/attendance/reports/unit-month/pdf/:
+    post:
+      operationId: attendance_reports_unit_month_pdf_create
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Queue the monthly register as PDF
+      tags:
+      - attendance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterPdfRequestRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeneratedDocument'
+          description: ''
   /api/v1/attendance/staff/mine/:
     get:
       operationId: attendance_staff_mine_list
@@ -2945,6 +2969,30 @@ paths:
               schema:
                 $ref: '#/components/schemas/WorkflowInstance'
           description: ''
+  /api/v1/examinations/documents/:
+    post:
+      operationId: examinations_documents_create
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Queue an exam document as PDF
+      tags:
+      - examinations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentRequestRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeneratedDocument'
+          description: ''
   /api/v1/examinations/exams/:
     get:
       operationId: examinations_exams_list
@@ -3166,6 +3214,32 @@ paths:
               schema:
                 $ref: '#/components/schemas/ExamDetail'
           description: ''
+  /api/v1/examinations/exams/{exam_id}/rooms/:
+    get:
+      operationId: examinations_exams_rooms_list
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Rooms a seat plan can use
+      parameters:
+      - in: path
+        name: exam_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ExamRoom'
+          description: ''
   /api/v1/examinations/exams/{exam_id}/runs/:
     get:
       operationId: examinations_exams_runs_list
@@ -3214,6 +3288,38 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ResultRun'
+          description: ''
+  /api/v1/examinations/exams/{exam_id}/seat-plan/:
+    post:
+      operationId: examinations_exams_seat_plan_create
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Allocate seats for one sitting (nothing is stored)
+      parameters:
+      - in: path
+        name: exam_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SeatPlanRequestRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SeatPlanRoom'
           description: ''
   /api/v1/examinations/exams/{exam_id}/transition/:
     post:
@@ -3512,6 +3618,36 @@ paths:
               schema:
                 $ref: '#/components/schemas/PortalResults'
           description: ''
+  /api/v1/examinations/portal/students/{student_id}/documents/:
+    post:
+      operationId: examinations_portal_students_documents_create
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Queue a child's (or my own) report card or transcript as PDF
+      parameters:
+      - in: path
+        name: student_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - examinations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyDocumentRequestRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeneratedDocument'
+          description: ''
   /api/v1/examinations/runs/{run_id}/:
     get:
       operationId: examinations_runs_retrieve
@@ -3590,6 +3726,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ResultRun'
+          description: ''
+  /api/v1/examinations/runs/{run_id}/tabulation.csv:
+    get:
+      operationId: examinations_runs_tabulation.csv_retrieve
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Tabulation sheet and merit list as CSV
+      parameters:
+      - in: path
+        name: run_id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: unit
+        schema:
+          type: string
+      tags:
+      - examinations
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
           description: ''
   /api/v1/examinations/runs/{run_id}/unpublish/:
     post:
@@ -3864,6 +4028,29 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Download'
+          description: ''
+  /api/v1/files/documents/{document_id}/:
+    get:
+      operationId: files_documents_retrieve
+      description: 'The requester''s generated PDF: its state, and a download link
+        once it is ready.'
+      summary: State and download link of a document I asked for
+      parameters:
+      - in: path
+        name: document_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - files
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeneratedDocument'
           description: ''
   /api/v1/files/uploads/:
     post:
@@ -7346,6 +7533,36 @@ paths:
               schema:
                 $ref: '#/components/schemas/Document'
           description: ''
+  /api/v1/students/{student_id}/id-card/pdf/:
+    post:
+      operationId: students_id_card_pdf_create
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Queue the ID card as PDF
+      parameters:
+      - in: path
+        name: student_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - students
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentPdfRequestRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeneratedDocument'
+          description: ''
   /api/v1/students/{student_id}/invite/:
     post:
       operationId: students_invite_create
@@ -7493,6 +7710,41 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Document'
+          description: ''
+  /api/v1/students/{student_id}/transfer-certificates/{certificate_id}/pdf/:
+    post:
+      operationId: students_transfer_certificates_pdf_create
+      description: |-
+        Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+        authenticated sessions).
+      summary: Queue the transfer certificate as PDF
+      parameters:
+      - in: path
+        name: certificate_id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: student_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - students
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentPdfRequestRequest'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeneratedDocument'
           description: ''
   /api/v1/students/{student_id}/withdraw/:
     post:
@@ -9334,6 +9586,77 @@ components:
       required:
       - file
       - token
+    DocumentPdfRequestRequest:
+      type: object
+      properties:
+        template:
+          type: string
+          minLength: 1
+          maxLength: 64
+        locale:
+          type: string
+          minLength: 1
+          default: en
+          maxLength: 5
+      required:
+      - template
+    DocumentRequestKindEnum:
+      enum:
+      - report_card
+      - transcript
+      - admit_card
+      - tabulation_sheet
+      - seat_plan
+      type: string
+      description: |-
+        * `report_card` - report_card
+        * `transcript` - transcript
+        * `admit_card` - admit_card
+        * `tabulation_sheet` - tabulation_sheet
+        * `seat_plan` - seat_plan
+    DocumentRequestRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/DocumentRequestKindEnum'
+        run:
+          type: string
+          format: uuid
+        exam:
+          type: string
+          format: uuid
+        student:
+          type: string
+          format: uuid
+        unit:
+          type: string
+          format: uuid
+        template:
+          type: string
+          maxLength: 64
+        locale:
+          type: string
+          minLength: 1
+          default: en
+          maxLength: 5
+        date:
+          type: string
+          format: date
+        start_time:
+          type: string
+          format: time
+          nullable: true
+        rooms:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 50
+        mix:
+          type: boolean
+          default: false
+      required:
+      - kind
     DocumentSlot:
       type: object
       properties:
@@ -9955,6 +10278,24 @@ components:
       - student
       - subjects
       - total
+    ExamRoom:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        capacity:
+          type: integer
+          nullable: true
+      required:
+      - capacity
+      - code
+      - id
+      - name
     ExamStatusEnum:
       enum:
       - draft
@@ -9978,6 +10319,29 @@ components:
           $ref: '#/components/schemas/ToEnum'
       required:
       - to
+    FamilyDocumentRequestKindEnum:
+      enum:
+      - report_card
+      - transcript
+      type: string
+      description: |-
+        * `report_card` - report_card
+        * `transcript` - transcript
+    FamilyDocumentRequestRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/FamilyDocumentRequestKindEnum'
+        exam:
+          type: string
+          format: uuid
+        locale:
+          type: string
+          minLength: 1
+          default: en
+          maxLength: 5
+      required:
+      - kind
     Field:
       type: object
       properties:
@@ -10186,6 +10550,43 @@ components:
           format: uuid
       required:
       - application
+    GeneratedDocument:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        name:
+          type: string
+        status:
+          $ref: '#/components/schemas/GeneratedDocumentStatusEnum'
+        error:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+        url:
+          type: string
+          nullable: true
+      required:
+      - error
+      - expires_at
+      - id
+      - kind
+      - name
+      - status
+    GeneratedDocumentStatusEnum:
+      enum:
+      - queued
+      - ready
+      - failed
+      type: string
+      description: |-
+        * `queued` - Queued
+        * `ready` - Ready
+        * `failed` - Failed
     GradingScheme:
       type: object
       properties:
@@ -13534,6 +13935,29 @@ components:
       description: |-
         * `daily` - Daily
         * `period` - Period
+    RegisterPdfRequestRequest:
+      type: object
+      properties:
+        unit:
+          type: string
+          format: uuid
+        month:
+          type: string
+          minLength: 1
+          maxLength: 7
+        template:
+          type: string
+          minLength: 1
+          maxLength: 64
+        locale:
+          type: string
+          minLength: 1
+          default: en
+          maxLength: 5
+      required:
+      - month
+      - template
+      - unit
     RegisterStateEnum:
       enum:
       - open
@@ -14254,6 +14678,70 @@ components:
         * `tenant` - Tenant
         * `institution` - Institution
         * `campus` - Campus
+    Seat:
+      type: object
+      properties:
+        seat:
+          type: integer
+        student:
+          type: string
+          format: uuid
+        name:
+          type: string
+        roll:
+          type: string
+        unit:
+          type: string
+      required:
+      - name
+      - roll
+      - seat
+      - student
+      - unit
+    SeatPlanRequestRequest:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        start_time:
+          type: string
+          format: time
+          nullable: true
+        rooms:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 50
+          minItems: 1
+        mix:
+          type: boolean
+          default: false
+        locale:
+          type: string
+          minLength: 1
+          default: en
+          maxLength: 5
+      required:
+      - date
+      - rooms
+    SeatPlanRoom:
+      type: object
+      properties:
+        room:
+          type: string
+          format: uuid
+        name:
+          type: string
+        seats:
+          type: array
+          items:
+            $ref: '#/components/schemas/Seat'
+      required:
+      - name
+      - room
+      - seats
     Sequence:
       type: object
       properties:

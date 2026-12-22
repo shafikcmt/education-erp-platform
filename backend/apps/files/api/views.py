@@ -19,7 +19,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from apps.core.tenancy import require_tenant
-from apps.files import services, storage
+from apps.files import documents, services, storage
 from apps.files.api import serializers as s
 from apps.files.models import StoredFile
 from apps.identity.api.utils import service_errors
@@ -119,3 +119,21 @@ class DownloadView(FilesView):
             url = services.download_url(file=row)
         data = {"url": url, "scan_state": row.scan_state, "expires_in": storage.DOWNLOAD_SECONDS}
         return Response(s.DownloadSerializer(data).data)
+
+
+class DocumentView(FilesView):
+    """The requester's generated PDF: its state, and a download link once it is ready."""
+
+    permission_classes = [HasTenantPermission({"GET": OWN})]
+
+    @extend_schema(
+        tags=TAGS,
+        summary="State and download link of a document I asked for",
+        responses=s.GeneratedDocumentSerializer,
+    )
+    def get(self, request: Request, document_id: str) -> Response:
+        row = documents.visible_document(_actor(request), document_id)
+        if row is None:
+            raise NotFound()
+        row.url = documents.download_url(row)  # type: ignore[attr-defined]
+        return Response(s.GeneratedDocumentSerializer(row).data)

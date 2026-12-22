@@ -1,9 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { useState } from "react";
 
+import { DocumentButton } from "@/components/examinations/document-button";
 import { PageHeader } from "@/components/app/page-header";
 import { ActionDialog, SELECT_CLASS, useAction } from "@/components/tenancy/simple-form";
 import { Alert } from "@/components/ui/alert";
@@ -379,6 +380,7 @@ function ActionsCard({
   can: (code: string) => boolean;
 }) {
   const t = useTranslations("students");
+  const locale = useLocale() === "bn" ? "bn" : "en";
   const refresh = useStudentsRefresh();
   const { run, failure } = useAction();
   const [leave, setLeave] = useState({ reason: "", destination: "", number: "" });
@@ -523,6 +525,39 @@ function ActionsCard({
             >
               {t("actions.printTc")}
             </Button>
+          ) : null}
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <DocumentButton
+            label={t("actions.idCardPdf")}
+            disabled={!template.trim()}
+            request={() =>
+              unwrap(
+                api().POST("/api/v1/students/{student_id}/id-card/pdf/", {
+                  params: { path: { student_id: id } },
+                  body: { template: template.trim(), locale },
+                }),
+              )
+            }
+          />
+          {certificates.data?.[0] ? (
+            <DocumentButton
+              label={t("actions.tcPdf")}
+              disabled={!template.trim()}
+              request={() =>
+                unwrap(
+                  api().POST(
+                    "/api/v1/students/{student_id}/transfer-certificates/{certificate_id}/pdf/",
+                    {
+                      params: {
+                        path: { student_id: id, certificate_id: certificates.data[0]!.id },
+                      },
+                      body: { template: template.trim(), locale },
+                    },
+                  ),
+                )
+              }
+            />
           ) : null}
         </div>
         {certificates.data?.length ? (

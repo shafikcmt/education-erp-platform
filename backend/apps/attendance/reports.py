@@ -248,3 +248,22 @@ def monthly_register_document(actor: Any, unit_id: Any, month: str, template_key
         ],
     }  # fmt: skip
     return render_published(template_key, locale, data)["body"]
+
+
+def monthly_register_pdf(actor: Any, unit_id: Any, month: str, template_key: str,
+                         locale: str = "en", *, request: Any = None) -> Any:  # fmt: skip
+    """The same authorised register, queued as PDF (Phase 9; ADR-074 Q5)."""
+    from apps.academics.models import Unit
+    from apps.files import documents
+
+    html = monthly_register_document(actor, unit_id, month, template_key, locale)
+    institution_id = Unit.objects.values_list("institution_id", flat=True).get(pk=unit_id)
+    return documents.request_pdf(
+        actor=actor,
+        kind="attendance.monthly_register",
+        name=f"register-{month}.pdf",
+        html=html,
+        permission="attendance.report.view",
+        institution_id=institution_id,
+        request=request,
+    )

@@ -86,6 +86,14 @@ def head(key: str) -> dict[str, Any] | None:
     return {"size": int(response["ContentLength"]), "content_type": response.get("ContentType", "")}
 
 
+def put(key: str, body: bytes, content_type: str) -> None:
+    """Store server-generated content (Phase 9: PDFs). Task bodies only, like all storage I/O."""
+    assert_no_open_tenant_transaction("Storage access")
+    _internal().put_object(
+        Bucket=_options()["bucket_name"], Key=key, Body=body, ContentType=content_type
+    )
+
+
 def delete(key: str) -> None:
     assert_no_open_tenant_transaction("Storage access")
     _internal().delete_object(Bucket=_options()["bucket_name"], Key=key)

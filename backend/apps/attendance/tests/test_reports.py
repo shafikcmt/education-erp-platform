@@ -93,6 +93,9 @@ def test_the_monthly_register_document(org, owner, taken):
         template_services.publish_template(actor=owner, key="register")
         html = reports.monthly_register_document(owner, taken["a"].pk, MONTH, "register")
         assert html.startswith(f"<h1>A {MONTH}</h1>") and "<p>Ana 100.00</p>" in html
+        queued = reports.monthly_register_pdf(owner, taken["a"].pk, MONTH, "register")
+        assert queued.kind == "attendance.monthly_register" and queued.status == "queued"
+        assert queued.permission == "attendance.report.view" and queued.html == html
 
 
 def test_guardians_see_only_their_children(org, owner, taken):

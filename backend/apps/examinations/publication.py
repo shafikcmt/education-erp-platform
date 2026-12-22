@@ -4,8 +4,8 @@
   run that is neither a draft nor stale. An earlier live publication of the same exam is
   superseded (it keeps its rows; ``unpublish_reason`` says why). The exam becomes ``published``.
   On the exam's **first** publication, students with a login and guardians who receive notices
-  get one in-app notice each (and an email when ``examinations.notify_email`` is on), after the
-  commit; later re-publications after an appeal do not notify again.
+  get one in-app notice each (and, after the commit, an email when
+  ``examinations.notify_email`` is on); later re-publications after an appeal do not notify again.
 * **Unpublish** with a reason: the rows stay, the portal hides the result, the exam returns to
   ``processed``.
 * CGPA (``processing.recompute_cumulative``) is recomputed for the run's students both times.
@@ -25,7 +25,7 @@ from django.utils import timezone
 
 from apps.audit.services import record as audit
 from apps.core.tenancy import require_tenant
-from apps.examinations import processing
+from apps.examinations import documents, processing
 from apps.examinations.config import config_for
 from apps.examinations.models import Cumulative, Exam, ExamStatus, Result, ResultRun
 from apps.rbac.engine import ScopeTarget, has_perm
@@ -84,6 +84,10 @@ def publish(*, actor: Any, run: ResultRun, request: HttpRequest | None = None) -
             raise ValidationError({"run": "Marks changed after this run; process again first."})
         first = not ResultRun.objects.filter(exam=exam, published_at__isnull=False).exists()
         now = timezone.now()
+        for earlier in ResultRun.objects.filter(
+            exam=exam, published_at__isnull=False, unpublished_at__isnull=True
+        ):
+            documents.withdraw_published(earlier)
         ResultRun.objects.filter(
             exam=exam, published_at__isnull=False, unpublished_at__isnull=True
         ).update(unpublished_at=now, unpublish_reason=f"Superseded by run {row.number}")
@@ -103,9 +107,9 @@ def publish(*, actor: Any, run: ResultRun, request: HttpRequest | None = None) -
         students = list(Result.objects.filter(run=row).values_list("student_id", flat=True))
         processing.recompute_cumulative(exam.institution_id, students)
         recipients = _recipients(students) if first else []
-        email = config_for(exam.institution_id).notify_email
-        if recipients:
-            transaction.on_commit(lambda: _notify(recipients, exam.name, email))
+        # Inside the transaction: an ``on_commit`` callback has no tenant transaction, so its
+        # queries are refused. ``notify`` itself defers the emails to after the commit.
+        _notify(recipients, exam.name, config_for(exam.institution_id).notify_email)
         audit(
             "examinations.run.published",
             actor=actor,
@@ -132,6 +136,7 @@ def unpublish(
         if row.published_at is None or row.unpublished_at is not None:
             raise ValidationError({"run": "This run is not published."})
         row.unpublished_at, row.unpublish_reason = timezone.now(), text
+        documents.withdraw_published(row)
         row.save(update_fields=["unpublished_at", "unpublish_reason", "updated_at"])
         exam.status = ExamStatus.PROCESSED
         exam.save(update_fields=["status", "updated_at"])
