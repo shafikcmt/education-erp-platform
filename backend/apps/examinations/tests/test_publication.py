@@ -17,9 +17,6 @@ from apps.examinations.models import Cumulative, ExamStatus, Paper, ResultRun
 from apps.examinations.tests.helpers import enter, make_exam
 from apps.module_registry import services as registry_services
 from apps.notifications_core.models import Notification
-from apps.students import services as students
-from apps.students.models import Guardian, Student
-from apps.tenancy.models import Membership
 from tests.helpers import Api, Person, make_user
 from tests.isolation.factories import grant_role, tenant_host
 
@@ -27,25 +24,6 @@ pytestmark = pytest.mark.django_db(databases=["default", "audit_durable"])
 V1 = "/api/v1/examinations"
 PASSWORD = "Correct-Horse-9-Battery"
 SCORES = {"ana": {"maths": "85", "sci": "75"}, "bo": {"maths": "40", "sci": "30"}}
-
-
-@pytest.fixture
-def family(org, owner, two):
-    """Rina (Ana's mother) with a login who receives notices; Ana herself has a login."""
-    rina = make_user("rina-results@example.com").user
-    grant_role(org.tenant, rina, "guardian")
-    ana_login = make_user("ana-results@example.com").user
-    grant_role(org.tenant, ana_login, "student")
-    with tenant_atomic(org.tenant):
-        link = students.link_guardian(actor=owner.user, student=two["ana"], relation="mother",
-                                      values={"name": "Rina", "phone": "01711000020"})  # fmt: skip
-        Guardian.objects.filter(pk=link.guardian_id).update(
-            membership=Membership.objects.get(user=rina)
-        )
-        Student.objects.filter(pk=two["ana"].pk).update(
-            membership=Membership.objects.get(user=ana_login)
-        )
-    return {"rina": rina, "ana": ana_login}
 
 
 def _processed(org, owner, w, kind: str = "term"):

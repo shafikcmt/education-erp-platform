@@ -222,3 +222,10 @@ class PortalAttendanceSerializer(serializers.Serializer[Any]):
     late_days = serializers.IntegerField()
     flagged = serializers.BooleanField()
     leave = LeaveSerializer(many=True)
+
+
+class RegisterPdfRequestSerializer(serializers.Serializer[Any]):
+    unit = serializers.UUIDField()
+    month = serializers.CharField(max_length=7)
+    template = serializers.CharField(max_length=64)
+    locale = serializers.CharField(max_length=5, default="en")

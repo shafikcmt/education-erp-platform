@@ -21,6 +21,7 @@ from rest_framework.response import Response
 from apps.attendance import selectors, services
 from apps.attendance.api import serializers as s
 from apps.attendance.models import Register
+from apps.files.api.serializers import GeneratedDocumentSerializer
 from apps.identity import errors
 from apps.identity import session_state as state
 from apps.identity.api.utils import service_errors
@@ -498,6 +499,28 @@ class UnitMonthDocumentView(AttendanceView):
             )
         )
         return Response({"html": html})
+
+
+class UnitMonthPdfView(AttendanceView):
+    permission_classes = [HasTenantAnyPermission(REPORT)]
+
+    @extend_schema(
+        tags=TAGS, summary="Queue the monthly register as PDF",
+        request=s.RegisterPdfRequestSerializer, responses={202: GeneratedDocumentSerializer},
+    )  # fmt: skip
+    def post(self, request: Request) -> Response:
+        from apps.attendance import reports
+
+        form = s.RegisterPdfRequestSerializer(data=request.data)
+        form.is_valid(raise_exception=True)
+        v = form.validated_data
+        queued = _report(
+            lambda: reports.monthly_register_pdf(
+                _actor(request), v["unit"], v["month"], v["template"], v["locale"],
+                request=request._request,
+            )
+        )  # fmt: skip
+        return Response(GeneratedDocumentSerializer(queued).data, status=status.HTTP_202_ACCEPTED)
 
 
 class StudentSummaryReportView(AttendanceView):

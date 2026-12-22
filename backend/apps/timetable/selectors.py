@@ -57,3 +57,11 @@ def my_slots(actor: Any) -> QuerySet[Slot]:
 
     mine = Membership.objects.filter(user_id=actor.pk, status=Membership.Status.ACTIVE).values("pk")
     return slots().filter(teacher_id__in=mine)
+
+
+def exam_rooms(institution_id: Any) -> list[dict[str, Any]]:
+    """Rooms for exam admit cards and seat plans (``EXAMINATIONS_ROOMS``, Phase 9)."""
+    from apps.timetable.models import Room
+
+    rows = Room.objects.filter(institution_id=institution_id, archived_at__isnull=True)
+    return [dict(r) for r in rows.order_by("code").values("id", "code", "name", "capacity")]

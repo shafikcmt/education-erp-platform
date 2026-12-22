@@ -155,3 +155,59 @@ RULE_NAMESPACES = {
         "result": "boolean",
     },
 }
+
+
+# Phase 9 M7-M8 (ADR-056, ADR-086): document templates. Defaults in en and bn ship with the
+# module (``document_templates``); a tenant may publish its own and choose it when printing.
+def _kind(max_output: int, variables: str, sample: dict[str, object]) -> dict[str, object]:
+    return {
+        "format": "html",
+        "subject": False,
+        "max_output": max_output,
+        "variables": {name: name.replace("_", " ").capitalize() for name in variables.split()},
+        "sample": sample,
+    }
+
+
+_BASE = {"institution": "Example Academy", "exam": "Term 1", "year": "2027"}
+_WHO = {"name": "A. Rahman", "number": "STU-0001", "roll": "1", "unit": "Six A"}
+_SUBJECT = {"name": "Maths", "marks": "85", "full_marks": "100", "percentage": "85.00",
+            "letter": "A+", "point": "5.00", "passed": True}  # fmt: skip
+TEMPLATE_KINDS = {
+    "examinations.report_card": _kind(
+        100_000,
+        "institution exam year draft name number roll unit subjects total percentage gpa grade "
+        "passed positions issued_on",
+        {**_BASE, **_WHO, "draft": False, "subjects": [_SUBJECT], "total": "85",
+         "percentage": "85.00", "gpa": "5.00", "grade": "A+", "passed": True,
+         "positions": [{"scope": "section", "position": "1"}], "issued_on": "2027-06-30"},
+    ),
+    "examinations.transcript": _kind(
+        100_000,
+        "institution name number exams cgpa issued_on",
+        {"institution": "Example Academy", "name": "A. Rahman", "number": "STU-0001",
+         "exams": [{"exam": "Term 1", "year": "2027", "subjects": [_SUBJECT], "gpa": "5.00",
+                    "passed": True}], "cgpa": "", "issued_on": "2027-06-30"},
+    ),
+    "examinations.admit_card": _kind(
+        50_000,
+        "institution exam year name number roll unit papers issued_on",
+        {**_BASE, **_WHO, "issued_on": "2027-06-01",
+         "papers": [{"subject": "Maths", "date": "2027-06-10", "start_time": "10:00",
+                     "duration": "120", "room": "101"}]},
+    ),
+    "examinations.tabulation_sheet": _kind(
+        200_000,
+        "institution exam year draft subject_names rows issued_on",
+        {**_BASE, "draft": False, "subject_names": ["Maths"], "issued_on": "2027-06-30",
+         "rows": [{"roll": "1", "name": "A. Rahman", "number": "STU-0001", "cells": ["85 A+"],
+                   "total": "85", "gpa": "5.00", "grade": "A+", "passed": True}]},
+    ),
+    "examinations.seat_plan": _kind(
+        100_000,
+        "institution exam date start_time room seats",
+        {"institution": "Example Academy", "exam": "Term 1", "date": "2027-06-10",
+         "start_time": "10:00", "room": "101",
+         "seats": [{"seat": "1", "roll": "1", "name": "A. Rahman", "unit": "Six A"}]},
+    ),
+}  # fmt: skip

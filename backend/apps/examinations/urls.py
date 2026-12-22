@@ -2,6 +2,7 @@
 
 from django.urls import path
 
+from apps.examinations.api import document_views as d
 from apps.examinations.api import marks_views as m
 from apps.examinations.api import run_views as r
 from apps.examinations.api import views as v
@@ -82,4 +83,18 @@ urlpatterns = [
         r.PortalResultsView.as_view(),
         name="portal-student",
     ),
+    # Phase 9 M7b-M8: documents and seat plans
+    path("examinations/documents/", d.DocumentsView.as_view(), name="documents"),
+    path(
+        "examinations/portal/students/<str:student_id>/documents/",
+        d.FamilyDocumentsView.as_view(),
+        name="portal-documents",
+    ),
+    path(
+        "examinations/runs/<str:run_id>/tabulation.csv",
+        d.TabulationCsvView.as_view(),
+        name="run-tabulation-csv",
+    ),
+    path("examinations/exams/<str:exam_id>/rooms/", d.ExamRoomsView.as_view(), name="exam-rooms"),
+    path("examinations/exams/<str:exam_id>/seat-plan/", d.SeatPlanView.as_view(), name="seat-plan"),
 ]

@@ -241,6 +241,14 @@ def test_the_lifecycle_api_with_step_up_for_promotion(org, owner, admin, school)
     assert no_template.status_code == 400
     missing = api.get(f"{V1}/students/{ana}/id-card/", template="nope")
     assert missing.status_code == 400
+    assert api.post(f"{V1}/students/{ana}/id-card/pdf/", {"template": "nope"}).status_code == 400
+    certificate = listed[0]["id"]
+    assert (
+        api.post(
+            f"{V1}/students/{ana}/transfer-certificates/{certificate}/pdf/", {"template": "nope"}
+        ).status_code
+        == 400
+    )
     teacher = Api(host=tenant_host(org.tenant))
     from tests.helpers import Person
 

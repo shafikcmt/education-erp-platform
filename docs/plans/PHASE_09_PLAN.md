@@ -558,6 +558,19 @@ Processing, rendering and publication notices run as tenant tasks (no platform s
 - **Known limitation (text extraction, not rendering):** the rendering is correct (checked visually). Copying text out of the PDF can reorder a Bengali conjunct's characters (for example ন্ত্র comes out in another order), and some Arabic glyphs map to the wrong characters (for example بسم can come out as جسم). The probable cause is the font-subsetting path: the local check ran without the HarfBuzz subsetter (WeasyPrint fell back to fontTools), while the image installs `libharfbuzz-subset0`. Bengali keeps every character (tested); Arabic copy-paste is imperfect locally. Arabic is not a launch language; re-check extraction on the image when Arabic documents are planned.
 - **Local Docker build not run:** the local sandbox cannot reach the Debian mirror. GitHub CI builds the image, including the smoke render.
 
+### 18.8 M7b and M8 — documents and seat plans (2026-12-22, branch `claude/confident-albattani-ezskle`)
+
+- **Generated PDFs (`apps.files.documents`, table `files_generateddocument`, RLS):** a module authorises and renders the HTML in the request; the tenant task `files.render_document` lays it out and stores it. Only the requester downloads, while still holding the permission and before expiry. **P30** purges expired documents.
+- **Documents (`examinations/documents.py`):** report cards, transcripts, admit cards, tabulation sheets and seat plans, with shipped en and bn templates and optional published tenant templates.
+  - Staff need `document.generate` (plus `result.view` for results). Exam managers, moderators and holders of student view cover their institution or campus; others only their assigned units.
+  - Families get published report cards and transcripts only. Their copies expire after one day, and unpublishing or superseding a run withdraws its PDFs at once.
+  - Admit cards apply `examinations.eligibility` rules with `attendance.*` only, because no result exists yet.
+  - At most 150 students per card document.
+- **Seat plans (M8, `examinations/seating.py`):** pure allocation by class and roll, optional class mixing, room capacities. **Computed on demand and not stored** (a deviation from "assign" in §8): no new table; the printed PDF is the copy used.
+- **Retrofit:** `POST …/pdf/` for ID cards, transfer certificates and the monthly register.
+- **Also:** tabulation and merit CSV.
+- **Still open:** the owner's review of sample PDFs (ADR-088 Q3).
+
 ### Change notes
 - 2026-11-29 — Created (Proposed) after the owner approved Phase 8 (ADR-082).
 - 2026-12-01 — Approved by the owner with all recommended answers (ADR-083 to ADR-088 Accepted).

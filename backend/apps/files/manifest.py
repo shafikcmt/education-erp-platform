@@ -14,6 +14,16 @@ MODULE = {
     "sellable": False,
 }
 
+# Phase 9 M7b: generated PDFs (written by the server, never uploaded).
+FILE_PURPOSES = {
+    "files.document": {
+        "types": ["application/pdf"],
+        "max_bytes": 20 * 1024 * 1024,
+        "max_per_owner": 1,
+        "applicant_visible": False,
+    },
+}
+
 PERMISSIONS = [
     {"code": "files.file.view", "description": "Download files of the organisation"},
     {"code": "files.file.upload", "description": "Upload files"},

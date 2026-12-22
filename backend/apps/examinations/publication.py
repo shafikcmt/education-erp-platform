@@ -25,7 +25,7 @@ from django.utils import timezone
 
 from apps.audit.services import record as audit
 from apps.core.tenancy import require_tenant
-from apps.examinations import processing
+from apps.examinations import documents, processing
 from apps.examinations.config import config_for
 from apps.examinations.models import Cumulative, Exam, ExamStatus, Result, ResultRun
 from apps.rbac.engine import ScopeTarget, has_perm
@@ -84,6 +84,10 @@ def publish(*, actor: Any, run: ResultRun, request: HttpRequest | None = None) -
             raise ValidationError({"run": "Marks changed after this run; process again first."})
         first = not ResultRun.objects.filter(exam=exam, published_at__isnull=False).exists()
         now = timezone.now()
+        for earlier in ResultRun.objects.filter(
+            exam=exam, published_at__isnull=False, unpublished_at__isnull=True
+        ):
+            documents.withdraw_published(earlier)
         ResultRun.objects.filter(
             exam=exam, published_at__isnull=False, unpublished_at__isnull=True
         ).update(unpublished_at=now, unpublish_reason=f"Superseded by run {row.number}")
@@ -132,6 +136,7 @@ def unpublish(
         if row.published_at is None or row.unpublished_at is not None:
             raise ValidationError({"run": "This run is not published."})
         row.unpublished_at, row.unpublish_reason = timezone.now(), text
+        documents.withdraw_published(row)
         row.save(update_fields=["unpublished_at", "unpublish_reason", "updated_at"])
         exam.status = ExamStatus.PROCESSED
         exam.save(update_fields=["status", "updated_at"])

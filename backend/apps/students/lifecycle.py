@@ -382,3 +382,26 @@ def transfer_certificate_document(
         "admitted_on": first.start_date.isoformat() if first else "",
     }
     return _render(TC_KIND, template_key, locale, data)
+
+
+def document_pdf(
+    *,
+    actor: User,
+    student: Student,
+    kind: str,
+    html: str,
+    name: str,
+    request: HttpRequest | None = None,
+) -> Any:
+    """Queue an already authorised student document as PDF (Phase 9; ADR-074 Q5, ADR-086)."""
+    from apps.files import documents
+
+    return documents.request_pdf(
+        actor=actor,
+        kind=kind,
+        name=f"{name}-{student.number}.pdf",
+        html=html,
+        permission=VIEW,
+        institution_id=student.institution_id,
+        request=request,
+    )

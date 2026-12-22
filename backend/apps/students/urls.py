@@ -48,6 +48,16 @@ urlpatterns = [
         name="student-tc-document",
     ),
     path("students/<str:student_id>/id-card/", v.StudentIdCardView.as_view(), name="id-card"),
+    path(
+        "students/<str:student_id>/id-card/pdf/",
+        v.StudentIdCardPdfView.as_view(),
+        name="id-card-pdf",
+    ),
+    path(
+        "students/<str:student_id>/transfer-certificates/<str:certificate_id>/pdf/",
+        v.TransferCertificatePdfView.as_view(),
+        name="transfer-certificate-pdf",
+    ),
     path("students/<str:student_id>/invite/", v.StudentInviteView.as_view(), name="student-invite"),
     path("imports/", v.ImportsView.as_view(), name="imports"),
     path("imports/<str:job_id>/", v.ImportDetailView.as_view(), name="import"),

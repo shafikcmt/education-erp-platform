@@ -48,6 +48,9 @@ urlpatterns = [
         name="report-unit-document",
     ),
     path(
+        "attendance/reports/unit-month/pdf/", v.UnitMonthPdfView.as_view(), name="report-unit-pdf"
+    ),
+    path(
         "attendance/reports/students/", v.StudentSummaryReportView.as_view(), name="report-students"
     ),
     path("attendance/reports/staff-month/", v.StaffMonthReportView.as_view(), name="report-staff"),

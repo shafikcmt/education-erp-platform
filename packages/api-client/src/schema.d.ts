@@ -1114,6 +1114,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/attendance/reports/unit-month/pdf/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Queue the monthly register as PDF
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        post: operations["attendance_reports_unit_month_pdf_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/attendance/staff/mine/": {
         parameters: {
             query?: never;
@@ -2043,6 +2064,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/examinations/documents/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Queue an exam document as PDF
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        post: operations["examinations_documents_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/examinations/exams/": {
         parameters: {
             query?: never;
@@ -2163,6 +2205,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/examinations/exams/{exam_id}/rooms/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Rooms a seat plan can use
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        get: operations["examinations_exams_rooms_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/examinations/exams/{exam_id}/runs/": {
         parameters: {
             query?: never;
@@ -2183,6 +2246,27 @@ export interface paths {
          *     authenticated sessions).
          */
         post: operations["examinations_exams_runs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/examinations/exams/{exam_id}/seat-plan/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Allocate seats for one sitting (nothing is stored)
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        post: operations["examinations_exams_seat_plan_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2420,6 +2504,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/examinations/portal/students/{student_id}/documents/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Queue a child's (or my own) report card or transcript as PDF
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        post: operations["examinations_portal_students_documents_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/examinations/runs/{run_id}/": {
         parameters: {
             query?: never;
@@ -2477,6 +2582,27 @@ export interface paths {
          *     authenticated sessions).
          */
         post: operations["examinations_runs_publish_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/examinations/runs/{run_id}/tabulation.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tabulation sheet and merit list as CSV
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        get: operations["examinations_runs_tabulation.csv_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2674,6 +2800,26 @@ export interface paths {
          *     authenticated sessions).
          */
         get: operations["files_download_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/files/documents/{document_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * State and download link of a document I asked for
+         * @description The requester's generated PDF: its state, and a download link once it is ready.
+         */
+        get: operations["files_documents_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5090,6 +5236,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/students/{student_id}/id-card/pdf/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Queue the ID card as PDF
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        post: operations["students_id_card_pdf_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/students/{student_id}/invite/": {
         parameters: {
             query?: never;
@@ -5173,6 +5340,27 @@ export interface paths {
         get: operations["students_transfer_certificates_document_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/students/{student_id}/transfer-certificates/{certificate_id}/pdf/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Queue the transfer certificate as PDF
+         * @description Enforce CSRF on unsafe methods for anonymous callers too (login CSRF; DRF only checks
+         *     authenticated sessions).
+         */
+        post: operations["students_transfer_certificates_pdf_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6106,6 +6294,41 @@ export interface components {
             /** Format: uuid */
             file: string;
         };
+        DocumentPdfRequestRequest: {
+            template: string;
+            /** @default en */
+            locale: string;
+        };
+        /**
+         * @description * `report_card` - report_card
+         *     * `transcript` - transcript
+         *     * `admit_card` - admit_card
+         *     * `tabulation_sheet` - tabulation_sheet
+         *     * `seat_plan` - seat_plan
+         * @enum {string}
+         */
+        DocumentRequestKindEnum: "report_card" | "transcript" | "admit_card" | "tabulation_sheet" | "seat_plan";
+        DocumentRequestRequest: {
+            kind: components["schemas"]["DocumentRequestKindEnum"];
+            /** Format: uuid */
+            run?: string;
+            /** Format: uuid */
+            exam?: string;
+            /** Format: uuid */
+            student?: string;
+            /** Format: uuid */
+            unit?: string;
+            template?: string;
+            /** @default en */
+            locale: string;
+            /** Format: date */
+            date?: string;
+            /** Format: time */
+            start_time?: string | null;
+            rooms?: string[];
+            /** @default false */
+            mix: boolean;
+        };
         DocumentSlot: {
             /** Format: uuid */
             id: string;
@@ -6339,6 +6562,13 @@ export interface components {
             readonly subjects: components["schemas"]["ResultSubject"][];
             readonly messages: unknown;
         };
+        ExamRoom: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            capacity: number | null;
+        };
         /**
          * @description * `draft` - Draft
          *     * `scheduled` - Scheduled
@@ -6351,6 +6581,19 @@ export interface components {
         ExamStatusEnum: "draft" | "scheduled" | "marks_open" | "marks_closed" | "processed" | "published";
         ExamTransitionRequest: {
             to: components["schemas"]["ToEnum"];
+        };
+        /**
+         * @description * `report_card` - report_card
+         *     * `transcript` - transcript
+         * @enum {string}
+         */
+        FamilyDocumentRequestKindEnum: "report_card" | "transcript";
+        FamilyDocumentRequestRequest: {
+            kind: components["schemas"]["FamilyDocumentRequestKindEnum"];
+            /** Format: uuid */
+            exam?: string;
+            /** @default en */
+            locale: string;
         };
         Field: {
             /** Format: uuid */
@@ -6435,6 +6678,24 @@ export interface components {
             /** Format: uuid */
             application: string;
         };
+        GeneratedDocument: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            name: string;
+            status: components["schemas"]["GeneratedDocumentStatusEnum"];
+            error: string;
+            /** Format: date-time */
+            expires_at: string;
+            url?: string | null;
+        };
+        /**
+         * @description * `queued` - Queued
+         *     * `ready` - Ready
+         *     * `failed` - Failed
+         * @enum {string}
+         */
+        GeneratedDocumentStatusEnum: "queued" | "ready" | "failed";
         GradingScheme: {
             /** Format: uuid */
             readonly id: string;
@@ -7745,6 +8006,14 @@ export interface components {
          * @enum {string}
          */
         RegisterKindEnum: "daily" | "period";
+        RegisterPdfRequestRequest: {
+            /** Format: uuid */
+            unit: string;
+            month: string;
+            template: string;
+            /** @default en */
+            locale: string;
+        };
         /**
          * @description * `open` - Open
          *     * `submitted` - Submitted
@@ -8020,6 +8289,31 @@ export interface components {
          * @enum {string}
          */
         ScopeTypeEnum: "tenant" | "institution" | "campus";
+        Seat: {
+            seat: number;
+            /** Format: uuid */
+            student: string;
+            name: string;
+            roll: string;
+            unit: string;
+        };
+        SeatPlanRequestRequest: {
+            /** Format: date */
+            date: string;
+            /** Format: time */
+            start_time?: string | null;
+            rooms: string[];
+            /** @default false */
+            mix: boolean;
+            /** @default en */
+            locale: string;
+        };
+        SeatPlanRoom: {
+            /** Format: uuid */
+            room: string;
+            name: string;
+            seats: components["schemas"]["Seat"][];
+        };
         Sequence: {
             /** Format: uuid */
             id: string;
@@ -10431,6 +10725,29 @@ export interface operations {
             };
         };
     };
+    attendance_reports_unit_month_pdf_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterPdfRequestRequest"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneratedDocument"];
+                };
+            };
+        };
+    };
     attendance_staff_mine_list: {
         parameters: {
             query?: {
@@ -11557,6 +11874,29 @@ export interface operations {
             };
         };
     };
+    examinations_documents_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentRequestRequest"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneratedDocument"];
+                };
+            };
+        };
+    };
     examinations_exams_list: {
         parameters: {
             query: {
@@ -11744,6 +12084,27 @@ export interface operations {
             };
         };
     };
+    examinations_exams_rooms_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamRoom"][];
+                };
+            };
+        };
+    };
     examinations_exams_runs_list: {
         parameters: {
             query?: never;
@@ -11782,6 +12143,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultRun"];
+                };
+            };
+        };
+    };
+    examinations_exams_seat_plan_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeatPlanRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeatPlanRoom"][];
                 };
             };
         };
@@ -12042,6 +12428,31 @@ export interface operations {
             };
         };
     };
+    examinations_portal_students_documents_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FamilyDocumentRequestRequest"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneratedDocument"];
+                };
+            };
+        };
+    };
     examinations_runs_retrieve: {
         parameters: {
             query?: never;
@@ -12103,6 +12514,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultRun"];
+                };
+            };
+        };
+    };
+    "examinations_runs_tabulation.csv_retrieve": {
+        parameters: {
+            query?: {
+                unit?: string;
+            };
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
                 };
             };
         };
@@ -12347,6 +12781,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Download"];
+                };
+            };
+        };
+    };
+    files_documents_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneratedDocument"];
                 };
             };
         };
@@ -15450,6 +15905,31 @@ export interface operations {
             };
         };
     };
+    students_id_card_pdf_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentPdfRequestRequest"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneratedDocument"];
+                };
+            };
+        };
+    };
     students_invite_create: {
         parameters: {
             query?: never;
@@ -15564,6 +16044,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Document"];
+                };
+            };
+        };
+    };
+    students_transfer_certificates_pdf_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                certificate_id: string;
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentPdfRequestRequest"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneratedDocument"];
                 };
             };
         };
